@@ -1,47 +1,58 @@
-
+<!-- pages/OtManagementPage.vue -->
 <template>
-  <div class="pa-4">
-    <v-row align="center" class="mb-0 mt-15">
-      <v-col cols="12" sm="6" md="5">
-        <SearchField @search="handleSearch" />
-      </v-col>
-      <!-- <v-spacer></v-spacer> -->
-       <CalendarHeader></CalendarHeader>
-    </v-row>
+  <!-- 1. Page Wrapper: ใช้สำหรับกำหนดพื้นหลังและให้แน่ใจว่าเต็มความสูง -->
+  <div class="ot-management-page">
+    <!-- 2. Main Container: ใช้ v-container เพื่อจัดการ layout ให้ responsive และจัดกึ่งกลางอัตโนมัติ -->
+    <v-container>
+      <!-- Header Component -->
+      <CalendarHeader @show-summary="isOtModalVisible = true" />
 
-    <!-- ----------------------------------------------------------- -->
-    <v-card>
-      <Events/>
-    </v-card>
+      <!-- Calendar Grid Component, wrapped in a card with consistent margin -->
+      <v-card class="calendar-card mt-6">
+        <Events />
+      </v-card>
+
+      <!-- OT Summary Modal Component -->
+      <OtSummaryDialog v-model="isOtModalVisible" />
+    </v-container>
   </div>
 </template>
 
 <script>
-
+// Import all the necessary components (ใช้ path ที่สั้นลง)
+import Events from '~/components/Events/index.vue';
+import CalendarHeader from '~/components/CalendarHeader/index.vue';
+import OtSummaryDialog from '~/components/OtSummaryDialog/index.vue';
 
 export default {
-
-  name: 'IndexPage',
+  name: 'OtManagementPage',
   components: {
-
+    Events,
+    CalendarHeader,
+    OtSummaryDialog,
   },
-  methods: {
-    handleSearch(query) {
-      console.log('ຄົ້ນຫາ:', query);
-    },
-    openAddEmployeeDialog() {
-      console.log('ກົດປຸ່ມເພີ່ມພະນັກງານ!');
-    },
+  data() {
+    return {
+      // This data property controls whether the modal is open or closed
+      isOtModalVisible: false,
+    };
   },
 }
 </script>
 
-<style lang="scss" scoped>
-  .v-card {
-    border-radius: 12px !important;
-  }
-  .v-btn {
-    width: 156px !important;
-    height: 56px !important;
-  }
+<style scoped>
+/* Class สำหรับ wrapper หลักของหน้า */
+.ot-management-page {
+  background-color: #f5f7fa; /* สีพื้นหลังที่สวยงาม */
+  min-height: 100vh;         /* ความสูงเต็มหน้าจอ */
+  padding-top: 60px;         /* เพิ่มระยะห่างด้านบนเล็กน้อย */
+  padding-bottom: 24px;      /* เพิ่มระยะห่างด้านล่าง */
+}
+
+.calendar-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important; /* เพิ่มเงาเล็กน้อยเพื่อมิติ */
+}
 </style>
