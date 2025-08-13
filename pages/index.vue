@@ -19,8 +19,18 @@
       </v-col>
     </v-row>
 
+    <!--
+      - เพิ่ม v-model="dialog" เพื่อควบคุมการแสดงผล
+      - เพิ่ม @save="handleSave" เพื่อรับข้อมูลเมื่อกดบันทึก
+    -->
+    <AddEmployeeForm
+      v-model="dialog"
+      @save="handleSaveEmployee"
+    />
+
     <!-- ----------------------------------------------------------- -->
-    <v-card>
+    <v-card class="mt-4">
+      <!-- Table Component should be here -->
       <Table/>
     </v-card>
   </div>
@@ -28,19 +38,36 @@
 
 <script>
 import SearchField from '~/components/Search/index.vue'
+import AddEmployeeForm from '~/components/AddEmployeeForm/index.vue'
+import Table from '~/components/Table/index.vue'
 
 export default {
   name: 'IndexPage',
   components: {
     SearchField,
+    AddEmployeeForm,
+    Table
+  },
+  // 1. เพิ่ม data property เพื่อควบคุม dialog
+  data() {
+    return {
+      dialog: false,
+    }
   },
   methods: {
     handleSearch(query) {
       console.log('ຄົ້ນຫາ:', query);
     },
+    // 2. แก้ไข method นี้ให้เปลี่ยนค่า dialog เป็น true
     openAddEmployeeDialog() {
       console.log('ກົດປຸ່ມເພີ່ມພະນັກງານ!');
+      this.dialog = true; // <-- บรรทัดนี้สำคัญที่สุด
     },
+    // (เสริม) สร้าง method เพื่อรับข้อมูลหลังจากกดบันทึกในฟอร์ม
+    handleSaveEmployee(employeeData) {
+      console.log('ข้อมูลพนักงานใหม่ที่ต้องบันทึก:', employeeData);
+      // ณ จุดนี้ คุณสามารถนำ employeeData ไปยิง API เพื่อบันทึกข้อมูลได้
+    }
   },
 }
 </script>

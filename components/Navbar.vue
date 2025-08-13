@@ -1,3 +1,4 @@
+<!-- components/Navbar.vue -->
 <template>
   <v-app-bar app color="#FCFCFC" dense class="app-bar-style">
     <v-app-bar-nav-icon
@@ -5,8 +6,9 @@
       @click.stop="$emit('toggle-drawer')"
     ></v-app-bar-nav-icon>
 
+    <!-- ສະແດງ pageTitle ທີ່ດຶງມາຈາກ Vuex store -->
     <v-toolbar-title class="toolbar-title-style mt-3">
-      ຈັດການພະນັກງານ
+      {{ pageTitle }}
     </v-toolbar-title>
 
     <v-spacer></v-spacer>
@@ -15,12 +17,11 @@
       <template v-slot:activator="{ on, attrs }">
         <v-btn text rounded v-bind="attrs" v-on="on" class="px-2 mt-3">
           <v-avatar color="primary" size="36" class="mr-2">
-            <span class="white--text text-h6">S</span>
+            <span class="white--text text-h6">ສ</span>
           </v-avatar>
-          <!-- ============================================================ -->
           <div class="d-none d-sm-flex flex-column text-left ml-2">
-             <span class="black--text font-weight-bold" style="line-height: 1;">Somsee</span>
-             <span class="black--text" style="font-size: 0.7rem; ">HR manager</span>
+            <span class="black--text font-weight-bold" style="line-height: 1;">ສົມສີ</span>
+            <span class="black--text" style="font-size: 0.7rem;">ຜູ້ຈັດການ HR</span>
           </div>
           <v-icon right color="black">mdi-chevron-down</v-icon>
         </v-btn>
@@ -35,10 +36,7 @@
             <v-list-item-title>ໂປຣໄຟລ໌</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
-
         <v-divider></v-divider>
-
-       <!-- ============================================================ -->
         <v-list-item link @click="handleLogout">
           <v-list-item-icon class="mr-3">
             <v-icon color="error">mdi-logout</v-icon>
@@ -53,20 +51,21 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
+
 export default {
   name: 'Navbar',
+  computed: {
+    // ດຶງ pageTitle ຈາກ store ເພື່ອນຳມາໃຊ້
+    ...mapGetters(['pageTitle']),
+  },
   methods: {
     handleLogout() {
       try {
-        console.log('Logging out...')
-
         localStorage.removeItem('auth_token')
-
         this.$router.push('/login')
-
       } catch (error) {
-        console.error('Error during logout:', error)
-
+        console.error('ມີຂໍ້ຜິດພາດໃນຂະນະອອກຈາກລະບົບ:', error)
       }
     },
   },
@@ -74,7 +73,6 @@ export default {
 </script>
 
 <style scoped>
-/* แยก CSS ออกมาเพื่อความเรียบร้อย */
 .app-bar-style {
   padding: 10px;
   margin: 25px;

@@ -1,20 +1,15 @@
 <template>
   <v-sheet class="calendar-wrapper" elevation="1" rounded="0">
-    <!--
-      แก้ไขตรงนี้: เพิ่ม show-month-on-first="false"
-      เพื่อซ่อนชื่อเดือน (Aug) ที่แสดงในวันแรก
-    -->
-      <!-- juj -->
     <v-calendar
       ref="calendar"
       v-model="focus"
       type="month"
-      locale="en"
+      locale="lo"
       :weekday-format="getWeekdayFormat"
       :day-format="formatDay"
       :show-month-on-first="false"
     >
-      <!-- เพิ่มบรรทัดนี้เพื่อซ่อนหัวปฏิทิน -->
+      <!-- ຊ່ອນຫົວປະຕິທິນ -->
       <template v-slot:header></template>
 
       <template v-slot:day="{ date, day, outside, weekday }">
@@ -39,7 +34,7 @@
               :items="employees"
             ></v-select>
             <v-select
-              placeholder="ເລືอก"
+              placeholder="ເລືອກ"
               dense
               solo
               flat
@@ -59,30 +54,25 @@
 export default {
   name: 'CalendarGrid',
   data: () => ({
-
     focus: '2024-08-01',
-
-    employees: ['ທ້າວ ກໍไກ່', 'ນາງ ຂໍໄຂ່', 'ທ້າວ ຄໍຄວາຍ']
-
+    employees: ['ທ້າວ ກໍໄກ່', 'ນາງ ຂໍໄຂ່', 'ທ້າວ ຄໍຄວາຍ']
   }),
   methods: {
-    // ฟังก์ชันสำหรับซ่อนตัวเลขวันที่ default ของ v-calendar
+    // ຟັງຊັນສຳລັບຊ່ອນຕົວເລກວັນເລີ່ມຕົ້ນຂອງ v-calendar
     formatDay() {
-      return ''; // คืนค่าสตริงว่างเพื่อไม่ให้แสดงผล
+      return ''; // ສົ່ງຄ່າວ່າງເພື່ອບໍ່ໃຫ້ສະແດງຕົວເລກວັນ
     },
-    // ฟังก์ชันสำหรับจัดรูปแบบหัวตารางวัน ให้เป็นตัวย่อ 3 ตัวอักษร (Sun, Mon,...)
+    // ຟັງຊັນສຳລັບຮູບແບບຫົວຕາຕະລາງວັນ ໃຫ້ມີຕົວຢ່ອ 3 ຕົວອັກສອນ (ອາທ, ຈັນ, ...)
     getWeekdayFormat(day) {
       const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       return weekdays[day.weekday];
     },
-    // ฟังก์ชันสำหรับตรวจสอบว่าเป็นวันที่ 8 สิงหาคมหรือไม่
+    // ຟັງຊັນກວດວ່າເປັນວັນທີ 8 ສິງຫາ ຫຼືບໍ່
     isAugustEighth(dateString) {
-      // v-calendar ส่งค่า date มาในรูปแบบ 'YYYY-MM-DD'
       return dateString.endsWith('-08-08');
     },
-    // ฟังก์ชันสำหรับตรวจสอบว่าเป็นวันทำงาน (จันทร์-ศุกร์) หรือไม่
+    // ຟັງຊັນກວດວ່າເປັນວັນເຮັດວຽກ (ຈັນ-ສຸກ) ຫຼືບໍ່
     isWeekday(weekdayIndex) {
-      // ใน v-calendar: 0=Sunday, 1=Monday, ..., 6=Saturday
       return weekdayIndex >= 1 && weekdayIndex <= 5;
     }
   }
@@ -90,19 +80,19 @@ export default {
 </script>
 
 <style scoped>
-/* สไตล์สำหรับกรอบนอกของปฏิทิน */
+/* ສະໄຕສໍາລັບກອບນອກຂອງປະຕິທິນ */
 .calendar-wrapper {
   border-radius: 8px;
-  overflow: hidden; /* ป้องกันไม่ให้ content ลูกทะลุกรอบ */
+  overflow: hidden;
   border: 1px solid #e0e0e0;
 }
 
-/* ลบ border ของ v-calendar ที่ติดมาเป็น default */
+/* ລົບ border ຂອງ v-calendar ຄ່າເລີ່ມຕົ້ນ */
 ::v-deep .v-calendar-monthly {
   border: none;
 }
 
-/* สไตล์สำหรับหัวตารางวัน (Sun, Mon, Tue, ...) */
+/* ສະໄຕສໍາລັບຫົວຕາຕະລາງວັນ (ອາທ, ຈັນ, ...) */
 ::v-deep .v-calendar-weekly__head-weekday {
     border-bottom: 1px solid #e0e0e0;
     border-right: 1px solid #e0e0e0;
@@ -116,52 +106,50 @@ export default {
   border-right: none;
 }
 
-/* สไตล์สำหรับแต่ละช่องวันในตาราง */
+/* ສະໄຕສໍາລັບແຕ່ລະຊ່ອງວັນໃນຕາຕະລາງ */
 ::v-deep .v-calendar-monthly .v-calendar-day {
-  min-height: 125px; /* กำหนดความสูงขั้นต่ำเพื่อให้มีพื้นที่พอสำหรับ v-select */
+  min-height: 125px;
   border-right: 1px solid #e0e0e0;
   border-top: 1px solid #e0e0e0;
   padding: 0;
 }
 
-/* ลบเส้นขอบขวาของช่องสุดท้ายในแต่ละแถว */
+/* ລົບຂອບຂວາຂອງຊ່ອງສຸດທ້າຍໃນແຕ່ລະແຖວ */
 ::v-deep .v-calendar-monthly .v-calendar-day:nth-child(7n) {
   border-right: none;
 }
-/* ลบเส้นขอบบนของทุกช่องในแถวแรก */
+/* ລົບຂອບເທິງຂອງຊ່ອງໃນແຖວທໍາອິດ */
 ::v-deep .v-calendar-monthly .v-calendar-day:nth-child(-n+7) {
   border-top: none;
 }
 
-/* --- โค้ดที่เพิ่มเข้ามา --- */
+/* ສ່ວນຫົວຂອງແຕ່ລະວັນ */
 .day-header {
   width: 36px;
   height: 36px;
-  margin-top: 4px; /* ดันลงมาเล็กน้อย */
+  margin-top: 4px;
   margin-bottom: 2px;
 }
 
-/* สไตล์สำหรับวันที่เราต้องการไฮไลท์ (วงกลมสีเหลือง) */
+/* ສະໄຕສໍາລັບວັນທີ່ຖືກໄຮໄລທ໌ */
 .highlight-day {
-  background-color: #f39c12; /* สีเหลืองส้ม */
-  border-radius: 50%; /* ทำให้เป็นวงกลม */
-  color: white; /* ทำให้ตัวเลขข้างในเป็นสีขาวเพื่อให้อ่านง่าย */
+  background-color: #f39c12;
+  border-radius: 50%;
+  color: white;
   font-weight: bold;
 }
 
-/* ทำให้ตัวเลขในวงกลมเป็นสีขาว */
+/* ທໍາໃຫ້ຕົວເລກໃນວົງມີສີຂາວ */
 .highlight-day .day-number {
   color: white !important;
 }
-/* --- จบส่วนที่เพิ่มเข้ามา --- */
-
 
 .day-number {
   font-size: 0.9em;
   font-weight: 500;
 }
 
-/* สไตล์สำหรับ v-select ที่อยู่ด้านใน */
+/* ສະໄຕສໍາລັບ v-select ພາຍໃນ */
 .custom-inner-select {
   border-radius: 4px;
 }
@@ -174,7 +162,7 @@ export default {
   color: rgba(0,0,0,0.7);
 }
 
-/* สไตล์สำหรับ Badge สีส้ม */
+/* ສະໄຕສໍາລັບ Badge ສີສົ້ມ */
 ::v-deep .v-badge__badge {
     height: 22px;
     min-width: 22px;
@@ -183,5 +171,4 @@ export default {
     border-radius: 50%;
     box-shadow: 0 0 5px rgba(0,0,0,0.2);
 }
-
 </style>

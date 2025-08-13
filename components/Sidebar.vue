@@ -1,3 +1,4 @@
+<!-- components/Sidebar.vue -->
 <template>
   <v-navigation-drawer
     v-model="internalDrawer"
@@ -6,21 +7,21 @@
     color="#0A5182"
     dark
   >
-    <!-- ---------------------------------------------------------------------------- -->
     <template v-slot:prepend>
       <v-list-item class="px-2 text-center mt-5 mb-5">
         <v-list-item-content>
-          <v-list-item-title >
+          <v-list-item-title>
             <logo />
           </v-list-item-title>
         </v-list-item-content>
       </v-list-item>
     </template>
-    <!-- ---------------------------------------------------------------------------- -->
+
     <v-list dense nav>
-      <v-list-item-group v-model="selectedItem" class="mx-4">
+      <v-list-item-group :value="activeItem" class="mx-4">
+        <!-- ລູບ navItems ທີ່ດຶງມາຈາກ Vuex store -->
         <v-list-item
-          v-for="(item, i) in items"
+          v-for="(item, i) in navItems"
           :key="i"
           :to="item.to"
           exact
@@ -39,7 +40,9 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
 import Logo from './Logo/Logo.vue'
+
 export default {
   components: { Logo },
   name: 'Sidebar',
@@ -49,18 +52,11 @@ export default {
       default: null,
     },
   },
-  data() {
-    return {
-      selectedItem: 0,
-      items: [
-        { title: 'ຈັດການພະນັກງານ', icon: 'mdi-account-group-outline', to: '/' },
-        { title: 'ຈັດການມື້ OT', icon: 'mdi-calendar-week-outline', to: '/ot-management' }, // <-- แก้ไขไอคอนนี้
-        { title: 'ຈັດການ File OT', icon: 'mdi-file-outline', to: '/ot-file-management' },
-        { title: 'ລາຍງານ', icon: 'mdi-file-chart-outline', to: '/reports' },
-      ],
-    }
-  },
   computed: {
+    // ดึง navItems จาก store มาใช้งาน
+    ...mapGetters(['navItems']),
+
+    // จัดการ v-model ที่รับมาจาก layout
     internalDrawer: {
       get() {
         return this.value
@@ -69,13 +65,16 @@ export default {
         this.$emit('input', val)
       },
     },
+    // หา index ของเมนูที่ active อยู่ ณ ปัจจุบันโดยเทียบกับ URL
+    activeItem() {
+      return this.navItems.findIndex(item => item.to === this.$route.path)
+    }
   },
 }
 </script>
 
 <style lang="scss" scoped>
 .v-list-item-group {
-
   .v-list-item--active {
     background-color: #ffffff;
     border-radius: 5px;
@@ -85,8 +84,6 @@ export default {
     }
   }
 }
-
-
 ::v-deep .v-list-item__title {
   font-size: 16px;
   font-weight: 500;
