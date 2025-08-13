@@ -1,4 +1,20 @@
 // Ref: https://github.com/nuxt-community/vuetify-module#customvariables
-//
-// The variables you want to modify
-// $font-size-root: 20px;
+
+// Global font settings
+$body-font-family: 'Noto Sans Lao', sans-serif;
+
+// Apply the font to all Vuetify components
+.v-application {
+  font-family: $body-font-family !important;
+  [class*='text-'] {
+    font-family: $body-font-family !important;
+  }
+}
+
+// Apply to all headers
+.v-application .headline,
+.v-application .title,
+.v-application .subtitle-1,
+.v-application .subtitle-2 {
+  font-family: $body-font-family !important;
+}
