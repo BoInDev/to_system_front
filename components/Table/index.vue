@@ -1,19 +1,19 @@
 <!-- componenets/Table/index.vue -->
 <template>
   <div class="table-container">
-    <v-simple-table>
+    <v-simple-table class="table-responsive">
       <template v-slot:default>
         <thead>
           <tr style="background-color: #BCE2FB;">
-            <th class="text-center header-text">ລຳດັບ</th>
-            <th class="text-center header-text">ຊື່ ແລະ ນາມສະກຸນ</th>
-            <th class="text-center header-text">ຕຳແໜ່ງ</th>
-            <th class="text-center header-text">ຈັດການ</th>
+            <th class="text-center header-text" style="min-width: 80px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ລຳດັບ</th>
+            <th class="text-center header-text" style="min-width: 200px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຊື່ ແລະ ນາມສະກຸນ</th>
+            <th class="text-center header-text" style="min-width: 120px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຕຳແໜ່ງ</th>
+            <th class="text-center header-text" style="min-width: 150px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຈັດການ</th>
           </tr>
         </thead>
         <tbody>
           <tr
-            v-for="(item, index) in desserts"
+            v-for="(item, index) in paginatedDesserts"
             :key="item.id"
             :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
           >
@@ -24,7 +24,6 @@
               <v-btn icon color="#0777C2">
                 <v-icon>mdi-pencil-outline</v-icon>
               </v-btn>
-              <!-- ເພີ່ມ: @click ເພື່ອເປີດ Dialog ຢືນຢັນການລຶບ -->
               <v-btn icon color="#CE2122" @click="openDeleteDialog(item)">
                 <v-icon>mdi-delete</v-icon>
               </v-btn>
@@ -41,8 +40,9 @@
     <div class="pagination-wrapper">
       <v-pagination
         v-model="page"
-        :length="5"
-        :total-visible="7"
+        :length="totalPages"
+        :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
+        class="custom-pagination"
       ></v-pagination>
     </div>
 
@@ -59,7 +59,7 @@
           </div>
           <h3 class="dialog-title" style="font-size: 24px; font-weight: 500">ທ່ານຕ້ອງການລຶບແທ້ບໍ?</h3>
         </v-card-text>
-        <v-card-actions class="justify-center mt-6 pa-0">
+        <v-card-actions class="justify-center mt-16 pa-0">
           <v-btn
             depressed
             large
@@ -92,8 +92,9 @@ export default {
   data() {
     return {
       page: 1,
-      dialogDelete: false, // ສະຖານະເປີດ/ປິດ Dialog
-      itemToDelete: null, // ຂໍ້ມູນລາຍການທີ່ຈະລຶບ
+      itemsPerPage: 8, // จำนวนรายการต่อหน้า
+      dialogDelete: false,
+      itemToDelete: null,
       desserts: [
         { id: 1, name: 'ຈອນ ສັນ', position: 'Frontend' },
         { id: 2, name: 'ຕຸກກີ້', position: 'Backend' },
@@ -101,7 +102,25 @@ export default {
         { id: 4, name: 'ເພັດ', position: 'Frontend' },
         { id: 5, name: 'ເພັດ', position: 'Frontend' },
         { id: 6, name: 'ເພັດ', position: 'Frontend' },
+        { id: 7, name: 'ດອກທອງ', position: 'Frontend' },
+        { id: 8, name: 'ດອກໄມ້', position: 'Frontend' },
+        { id: 9, name: 'ວິໄລພອນ', position: 'Backend' },
+        { id: 10, name: 'ສົມສີ', position: 'Frontend' },
+        { id: 11, name: 'ກິ່ງກ້ານ', position: 'Backend' },
+        { id: 12, name: 'ສຸກສະຫວັນ', position: 'Frontend' },
       ],
+    }
+  },
+  computed: {
+    // คำนวณจำนวนหน้าทั้งหมด
+    totalPages() {
+      return Math.ceil(this.desserts.length / this.itemsPerPage)
+    },
+    // คำนวณรายการที่จะแสดงในหน้าปัจจุบัน
+    paginatedDesserts() {
+      const start = (this.page - 1) * this.itemsPerPage
+      const end = start + this.itemsPerPage
+      return this.desserts.slice(start, end)
     }
   },
   methods: {
@@ -135,11 +154,45 @@ export default {
   position: relative;
   border: 1px solid #EAEAEA;
   border-radius: 8px;
-  overflow: hidden;
   background-color: #fff;
-  height: 752px;
   width: 100%;
   box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.v-data-table {
+  overflow: visible !important;
+}
+
+@media (max-width: 600px) {
+  .table-container {
+    max-height: calc(100vh - 200px);
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 600px) {
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* ทำให้การเลื่อนในมือถือลื่นขึ้น */
+  }
+
+  /* กำหนดความกว้างขั้นต่ำของตาราง */
+  ::v-deep .v-data-table {
+    min-width: 600px;
+  }
+
+  /* ทำให้คอลัมน์ "จัดการ" อยู่กับที่ */
+  ::v-deep thead th:last-child,
+  ::v-deep tbody td:last-child {
+    position: sticky;
+    right: 0;
+    background-color: inherit;
+    z-index: 1;
+  }
 }
 
 /* ສີພື້ນແຖວ */
@@ -169,16 +222,53 @@ export default {
 
 /* ຕຳແໜ່ງ Pagination */
 .pagination-wrapper {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
+  position: static;
+  width: 100%;
   display: flex;
   justify-content: center;
-  padding: 12px 0;
+  align-items: center;
+  padding: 16px 0;
+  background-color: #fff;
+  border-top: 1px solid #EAEAEA;
 }
 
-/* ສະໄຕລ໌ Dialog */
+/* Custom styles for pagination */
+::v-deep .v-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+::v-deep .v-pagination__item {
+  margin: 0 4px;
+  box-shadow: none !important;
+  border: 1px solid #E0E0E0;
+  background-color: #fff !important;
+}
+
+::v-deep .v-pagination__item--active {
+  background-color: #0A5182 !important;
+  border-color: #0A5182;
+}
+
+::v-deep .v-pagination__navigation {
+  box-shadow: none !important;
+  border: 1px solid #E0E0E0;
+  background-color: #fff !important;
+  margin: 0 4px;
+}
+
+@media (max-width: 600px) {
+  ::v-deep .v-pagination__item,
+  ::v-deep .v-pagination__navigation {
+    margin: 0 2px;
+  }
+
+  .pagination-wrapper {
+    padding: 12px 0;
+  }
+}/* ສະໄຕລ໌ Dialog */
 .dialog-title {
   font-size: 1.25rem !important;
   font-weight: bold;

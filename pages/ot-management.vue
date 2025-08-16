@@ -4,12 +4,8 @@
   <div class="ot-management-page">
     <!-- 2. Main Container: ใช้ v-container เพื่อจัดการ layout ให้ responsive และจัดกึ่งกลางอัตโนมัติ -->
     <v-container>
-      <!-- Header Component -->
-      <CalendarHeader @show-summary="isOtModalVisible = true" />
-
-      <!-- Calendar Grid Component, wrapped in a card with consistent margin -->
-      <v-card class="calendar-card mt-6">
-        <Events />
+      <v-card class="calendar-card ">
+        <Calendars />
       </v-card>
 
       <!-- OT Summary Modal Component -->
@@ -20,15 +16,13 @@
 
 <script>
 // Import all the necessary components (ใช้ path ที่สั้นลง)
-import Events from '~/components/Events/index.vue';
-import CalendarHeader from '~/components/CalendarHeader/index.vue';
+import Calendars from '~/components/Calendars/index.vue';
 import OtSummaryDialog from '~/components/OtSummaryDialog/index.vue';
 
 export default {
   name: 'OtManagementPage',
   components: {
-    Events,
-    CalendarHeader,
+    Calendars,
     OtSummaryDialog,
   },
   data() {

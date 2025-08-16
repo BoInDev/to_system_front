@@ -1,9 +1,7 @@
 <!-- pages/ot-file-management.vue -->
 <template>
   <v-app style="background-color: #f7f8fc;">
-    <v-container fluid class="pa-md-8 pa-4">
-      <h1 class="page-main-title mb-6">ຈັດການ OT</h1>
-
+    <v-container fluid class="pa-md-8 pa-4 mt-10">
       <div class="page-content-container">
         <!-- 1. แก้ไข: ให้ปุ่ม Print Preview เรียก method 'handlePrintAll' -->
         <PageHeader
@@ -15,7 +13,7 @@
         <!-- 2. แก้ไข: ดักฟัง event และเรียก method 'handlePrintSingle' ที่ชัดเจน -->
         <!--    และส่งข้อมูล reportData ทั้งหมดลงไปให้ Table ผ่าน prop -->
         <Table
-          class="mt-6"
+          class="mt-2"
           :report-data="reportData"
           @print-item="handlePrintSingle"
         />
@@ -41,7 +39,7 @@ export default {
     PageHeader,
     Printer,
     Table,
-  },
+  }, 
   data() {
     return {
       isPrintDialogVisible: false,
@@ -71,6 +69,19 @@ export default {
           ot_records: [
             { date: 'ສຸກ', time_range: '18:00 - 21:00', hours: 3, full_date: '05/07/2025' },
             { date: 'ເສົາ', time_range: '09:00 - 11:00', hours: 2, full_date: '06/07/2025' }
+          ]
+        },
+         {
+          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
+          ot_records: [
+            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
+            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
+          ]
+        }, {
+          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
+          ot_records: [
+            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
+            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
           ]
         },
       ],

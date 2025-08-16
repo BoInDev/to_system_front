@@ -1,6 +1,6 @@
 <template>
   <div class="pa-4">
-    <v-row align="center" class="mb-0 mt-15">
+    <v-row align="center" class="mb-0 mt-6">
       <v-col cols="12" sm="6" md="5">
         <SearchField @search="handleSearch" />
       </v-col>
@@ -29,7 +29,7 @@
     />
 
     <!-- ----------------------------------------------------------- -->
-    <v-card class="mt-4">
+    <v-card class="mt-2">
       <!-- Table Component should be here -->
       <Table/>
     </v-card>

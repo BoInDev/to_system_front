@@ -8,8 +8,8 @@
     <Sidebar v-model="drawer" />
 
     <!-- พื้นหลังหลักของแอปพลิเคชัน -->
-    <v-main style="background-color: #F0F8FF;">
-      <v-container fluid>
+    <v-main style="background-color: #F0F8FF; height: 100vh; overflow: hidden;">
+      <v-container fluid style="height: 100%; overflow: hidden;">
         <!-- เนื้อหาจาก pages/... จะถูกแสดงที่นี่ -->
         <Nuxt />
       </v-container>
@@ -50,5 +50,26 @@ export default {
 </script>
 
 <style>
-/* สามารถใส่ global style ที่นี่ได้ */
+/* ป้องกันการเลื่อนทั้งหมด */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ซ่อน scrollbar */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ทำให้ content อยู่ในพื้นที่ที่กำหนดโดยไม่เลื่อน */
+.v-application--wrap {
+  min-height: 100vh;
+  overflow: hidden;
+}
 </style>
