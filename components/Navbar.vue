@@ -28,7 +28,7 @@
       </template>
 
       <v-list dense>
-        <v-list-item link>
+        <v-list-item link @click="Userprofile  ">
           <v-list-item-icon class="mr-3">
             <v-icon>mdi-account-circle-outline</v-icon>
           </v-list-item-icon>
@@ -68,6 +68,10 @@ export default {
         console.error('ມີຂໍ້ຜິດພາດໃນຂະນະອອກຈາກລະບົບ:', error)
       }
     },
+    Userprofile(){
+      this.$router.push('/profile');
+
+    }
   },
 }
 </script>

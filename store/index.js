@@ -7,6 +7,7 @@ export const state = () => ({
     { title: 'ຈັດການມື້ OT', icon: 'mdi-calendar-week-outline', to: '/ot-management' },
     { title: 'ຈັດການ File OT', icon: 'mdi-file-outline', to: '/ot-file-management' },
     { title: 'ລາຍງານ', icon: 'mdi-file-chart-outline', to: '/reports' },
+
   ],
   // state ສໍາລັບເກັບຊື່ຫົວຂໍ້ຂອງໜ້າປັດຈຸບັນ
   pageTitle: '',
