@@ -1,8 +1,9 @@
+<!-- pages/index.vue -->
 <template>
   <div class="pa-4">
-    <v-row align="center" class="mb-0 mt-6">
+    <v-row align="center" class="mb-0 mt-10">
       <v-col cols="12" sm="6" md="5">
-        <SearchField @search="handleSearch" />
+        <Search @search="Search" />
       </v-col>
       <v-spacer></v-spacer>
 
@@ -19,65 +20,55 @@
       </v-col>
     </v-row>
 
-    <!--
-      - เพิ่ม v-model="dialog" เพื่อควบคุมการแสดงผล
-      - เพิ่ม @save="handleSave" เพื่อรับข้อมูลเมื่อกดบันทึก
-    -->
-    <AddEmployeeForm
+    <!-- Dialog AddUserForm -->
+    <AddUserForm
       v-model="dialog"
       @save="handleSaveEmployee"
     />
 
     <!-- ----------------------------------------------------------- -->
     <v-card class="mt-2">
-      <!-- Table Component should be here -->
       <Table/>
     </v-card>
   </div>
 </template>
 
 <script>
-import SearchField from '~/components/Search/index.vue'
-import AddEmployeeForm from '~/components/AddEmployeeForm/index.vue'
-import Table from '~/components/Table/index.vue'
+import Search from '../components/Search/index.vue'
+import Table from '../components/ManageUsers/Table.vue'
+import AddUserForm from '../components/ManageUsers/AddUserForm.vue'
 
 export default {
-  name: 'IndexPage',
   components: {
-    SearchField,
-    AddEmployeeForm,
-    Table
+    Table,
+    Search,
+    AddUserForm
   },
-  // 1. เพิ่ม data property เพื่อควบคุม dialog
   data() {
     return {
-      dialog: false,
+      dialog: false, // ✅ ตัวแปรควบคุม AddUserForm
+      employees: []  // เก็บรายชื่อพนักงาน (ถ้าต้องใช้)
     }
   },
   methods: {
-    handleSearch(query) {
-      console.log('ຄົ້ນຫາ:', query);
-    },
-    // 2. แก้ไข method นี้ให้เปลี่ยนค่า dialog เป็น true
+    // เปิด dialog
     openAddEmployeeDialog() {
-      console.log('ກົດປຸ່ມເພີ່ມພະນັກງານ!');
-      this.dialog = true; // <-- บรรทัดนี้สำคัญที่สุด
+      this.dialog = true
     },
-    // (เสริม) สร้าง method เพื่อรับข้อมูลหลังจากกดบันทึกในฟอร์ม
-    handleSaveEmployee(employeeData) {
-      console.log('ข้อมูลพนักงานใหม่ที่ต้องบันทึก:', employeeData);
-      // ณ จุดนี้ คุณสามารถนำ employeeData ไปยิง API เพื่อบันทึกข้อมูลได้
+
+    // บันทึกข้อมูลพนักงาน
+    handleSaveEmployee(employee) {
+      this.employees.push(employee) // เก็บไว้ใน state (หรือส่งไป backend ก็ได้)
+      console.log("Saved Employee:", employee)
+    },
+
+    // ฟังก์ชัน Search (กัน error)
+    Search(query) {
+      console.log("Searching:", query)
     }
-  },
+  }
 }
 </script>
 
 <style lang="scss" scoped>
-  .v-card {
-    border-radius: 12px !important;
-  }
-  .v-btn {
-    width: 156px !important;
-    height: 56px !important;
-  }
 </style>

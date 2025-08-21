@@ -1,7 +1,7 @@
 <!-- components/Sidebar.vue -->
 <template>
   <v-navigation-drawer
-    v-model="internalDrawer"
+  v-model="internalDrawer"
     :permanent="$vuetify.breakpoint.mdAndUp"
     app
     color="#0A5182"

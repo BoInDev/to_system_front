@@ -1,7 +1,7 @@
 <!-- pages/ot-file-management.vue -->
 <template>
   <v-app style="background-color: #f7f8fc;">
-    <v-container fluid class="pa-md-8 pa-4 mt-10">
+    <v-container fluid class="mt-16">
       <div class="page-content-container">
         <!-- 1. แก้ไข: ให้ปุ่ม Print Preview เรียก method 'handlePrintAll' -->
         <PageHeader
@@ -13,7 +13,7 @@
         <!-- 2. แก้ไข: ดักฟัง event และเรียก method 'handlePrintSingle' ที่ชัดเจน -->
         <!--    และส่งข้อมูล reportData ทั้งหมดลงไปให้ Table ผ่าน prop -->
         <Table
-          class="mt-2"
+          class="mt-5"
           :report-data="reportData"
           @print-item="handlePrintSingle"
         />
@@ -30,16 +30,16 @@
 
 <script>
 // หมายเหตุ: ตรวจสอบ Path ของ Component ให้ถูกต้องตามโปรเจกต์ของคุณ
-import PageHeader from '~/components/CalendarHeader/PageHeader.vue'
-import Printer from '~/components/Printer/index.vue' // หรือ PrintDialog.vue ตามชื่อไฟล์ของคุณ
-import Table from '~/components/Table/ot-file-management.vue'
+import PageHeader from '~/components/OtFileManagement/CalendarHeader.vue'
+import Printer from '~/components/OtFileManagement/Printer.vue' // หรือ PrintDialog.vue ตามชื่อไฟล์ของคุณ
+import Table from '~/components/OtFileManagement/Table.vue'
 
 export default {
   components: {
     PageHeader,
     Printer,
     Table,
-  }, 
+  },
   data() {
     return {
       isPrintDialogVisible: false,

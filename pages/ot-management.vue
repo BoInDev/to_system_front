@@ -1,52 +1,45 @@
-<!-- pages/OtManagementPage.vue -->
 <template>
-  <!-- 1. Page Wrapper: ใช้สำหรับกำหนดพื้นหลังและให้แน่ใจว่าเต็มความสูง -->
-  <div class="ot-management-page">
-    <!-- 2. Main Container: ใช้ v-container เพื่อจัดการ layout ให้ responsive และจัดกึ่งกลางอัตโนมัติ -->
-    <v-container>
-      <v-card class="calendar-card ">
+  <div class="ot-management-page mt-4">
+    <v-container fluid>
+      <v-card class="calendar-card">
         <Calendars />
       </v-card>
 
-      <!-- OT Summary Modal Component -->
-      <OtSummaryDialog v-model="isOtModalVisible" />
+      <!-- ถ้ามี Dialog อื่นๆ ก็สามารถวางตรงนี้ได้ -->
+      <!-- <OtSummaryDialog v-model="isOtModalVisible" /> -->
     </v-container>
   </div>
 </template>
 
 <script>
-// Import all the necessary components (ใช้ path ที่สั้นลง)
-import Calendars from '~/components/Calendars/index.vue';
-import OtSummaryDialog from '~/components/OtSummaryDialog/index.vue';
+import Calendars from '~/components/OtManagement/Calendars.vue';
+// import OtSummaryDialog from '~/components/OtSummaryDialog/index.vue';
 
 export default {
   name: 'OtManagementPage',
   components: {
     Calendars,
-    OtSummaryDialog,
+    // OtSummaryDialog,
   },
   data() {
     return {
-      // This data property controls whether the modal is open or closed
-      isOtModalVisible: false,
+      // isOtModalVisible: false,
     };
   },
 }
 </script>
 
 <style scoped>
-/* Class สำหรับ wrapper หลักของหน้า */
 .ot-management-page {
-  background-color: #f5f7fa; /* สีพื้นหลังที่สวยงาม */
-  min-height: 100vh;         /* ความสูงเต็มหน้าจอ */
-  padding-top: 60px;         /* เพิ่มระยะห่างด้านบนเล็กน้อย */
-  padding-bottom: 24px;      /* เพิ่มระยะห่างด้านล่าง */
+  background-color: #f5f7fa;
+  min-height: 100vh;
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
-
 .calendar-card {
   border-radius: 12px !important;
   overflow: hidden;
   border: 1px solid #e0e0e0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important; /* เพิ่มเงาเล็กน้อยเพื่อมิติ */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
 }
 </style>

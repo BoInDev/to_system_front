@@ -2,7 +2,8 @@
 export const state = () => ({
   // ລາຍການເມນູທີ່ຈະໃຊ້ໃນ Sidebar
   navItems: [
-    { title: 'ຈັດການພະນັກງານ', icon: 'mdi-account-group-outline', to: '/' },
+    { title: 'ຈັດການຜູ້ໃຊ້', icon: 'mdi-account', to: '/' },
+    { title: 'ຈັດການພະນັກງານ', icon: 'mdi-account-group-outline', to: '/employee_list' },
     { title: 'ຈັດການມື້ OT', icon: 'mdi-calendar-week-outline', to: '/ot-management' },
     { title: 'ຈັດການ File OT', icon: 'mdi-file-outline', to: '/ot-file-management' },
     { title: 'ລາຍງານ', icon: 'mdi-file-chart-outline', to: '/reports' },

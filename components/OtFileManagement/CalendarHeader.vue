@@ -1,6 +1,6 @@
-<!-- components/PageHeader.vue (ฉบับปรับดีไซน์) -->
+components/PageHeader.vue (ฉบับปรับดีไซน์)
 <template>
-  <div class="header-controls">
+  <div   class="header-controls ">
     <!-- 1. ปรับสไตล์ v-select -->
     <v-select
       :items="months"
