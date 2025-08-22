@@ -4,8 +4,10 @@ components/PageHeader.vue (ฉบับปรับดีไซน์)
     <!-- 1. ปรับสไตล์ v-select -->
     <v-select
       :items="months"
-      :value="value"
-      @input="$emit('input', $event)"
+      v-model="proxyValue"
+      :item-text="itemText"
+      :item-value="itemValue"
+      :return-object="false"
       label="ເດືອນປັດຈຸບັນ"
       outlined
       dense
@@ -27,7 +29,7 @@ components/PageHeader.vue (ฉบับปรับดีไซน์)
       Print
     </v-btn>
   </div>
-</template>
+  </template>
 
 <script>
 export default {
@@ -38,9 +40,36 @@ export default {
       required: true,
       default: () => []
     },
+    // Vue 3 v-model
+    modelValue: {
+      type: [Number, String],
+      default: undefined
+    },
+    // Vue 2 v-model
     value: {
+      type: [Number, String],
+      default: undefined
+    },
+    // Allow custom item text/value keys (defaults align with Calendars.vue)
+    itemText: {
       type: String,
-      required: true
+      default: 'text'
+    },
+    itemValue: {
+      type: [String, Function],
+      default: 'value'
+    }
+  },
+  computed: {
+    proxyValue: {
+      get() {
+        return this.modelValue !== undefined ? this.modelValue : this.value;
+      },
+      set(val) {
+        this.$emit('update:modelValue', val);
+        this.$emit('input', val);
+        this.$emit('change', val);
+      }
     }
   }
 }

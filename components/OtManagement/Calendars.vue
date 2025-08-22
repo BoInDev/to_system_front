@@ -1,19 +1,11 @@
 <template>
   <v-container class=" md-0">
-    <v-sheet  rounded="lg" width="100%">
+    <v-sheet rounded="lg" width="100%">
       <!-- Top Bar -->
       <v-row align="center" class="mb-0">
         <v-col cols="12" md="4">
-          <v-select
-            v-model="selectedMonth"
-            :items="months"
-            item-text="text"
-            item-value="value"
-            label="ເດືອນປັດຈຸບັນ"
-            outlined
-            hide-details
-            dense
-          >
+          <v-select v-model="selectedMonth" :items="months" item-text="text" item-value="value" label="ເດືອນປັດຈຸບັນ"
+            outlined hide-details dense>
           </v-select>
         </v-col>
         <v-col cols="12" md="4" class="text-center my-4 my-md-0">
@@ -22,10 +14,14 @@
           </h2>
         </v-col>
         <v-col cols="12" md="4" class="text-center text-md-right">
-          <v-btn color="primary" depressed large>
+          <v-btn @click="openOtDialog" color="primary" depressed large>
             <v-icon left>mdi-clock-time-four-outline</v-icon>
             ເບິ່ງຈຳນວນຊົ່ວໂມງ
           </v-btn>
+
+          <!-- Dialog -->
+
+
         </v-col>
       </v-row>
 
@@ -33,32 +29,20 @@
       <div class="calendar-wrapper">
         <div class="calendar-grid-container">
           <!-- Weekday Headers -->
-          <div
-            v-for="day in weekdays"
-            :key="day"
-            class="text-center py-2 font-weight-bold text--secondary"
-          >
+          <div v-for="day in weekdays" :key="day" class="text-center py-2 font-weight-bold text--secondary">
             {{ day }}
           </div>
 
           <!-- Day Cells -->
-          <div
-            v-for="(day, index) in calendarDays"
-            :key="index"
-            class="day-cell"
-            :class="{ 'other-month': !day.isCurrentMonth }"
-          >
+          <div v-for="(day, index) in calendarDays" :key="index" class="day-cell"
+            :class="{ 'other-month': !day.isCurrentMonth }">
             <!-- Day Header -->
             <div class="d-flex justify-space-between align-center pa-1">
               <!-- Action Buttons Container -->
               <div class="d-flex">
                 <!-- [MODIFIED] เพิ่มเงื่อนไขเช็ควันเสาร์-อาทิตย์ (index % 7) -->
-                <v-btn
-                  v-if="day.isCurrentMonth && index % 7 !== 0 && index % 7 !== 6"
-                  icon
-                  small
-                  @click="openTaskDialog(day)"
-                >
+                <v-btn v-if="day.isCurrentMonth && index % 7 !== 0 && index % 7 !== 6" icon small
+                  @click="openTaskDialog(day)">
                   <v-icon small :color="getTaskForDay(day) ? 'primary' : 'grey'">
                     {{
                       getTaskForDay(day)
@@ -69,17 +53,12 @@
                 </v-btn>
 
                 <!-- [MODIFIED] เพิ่มเงื่อนไขเช็ควันเสาร์-อาทิตย์ (index % 7) -->
-                <v-btn
-                  v-if="
-                    day.isCurrentMonth &&
-                    getTaskForDay(day) &&
-                    index % 7 !== 0 &&
-                    index % 7 !== 6
-                  "
-                  icon
-                  small
-                  @click="openViewDialog(day)"
-                >
+                <v-btn v-if="
+                  day.isCurrentMonth &&
+                  getTaskForDay(day) &&
+                  index % 7 !== 0 &&
+                  index % 7 !== 6
+                " icon small @click="openViewDialog(day)">
                   <v-icon small color="info">mdi-eye-outline</v-icon>
                 </v-btn>
               </div>
@@ -91,25 +70,16 @@
             </div>
 
             <!-- Employee Assignment Slots (โค้ดส่วนนี้ถูกต้องอยู่แล้ว) -->
-            <div
-              v-if="day.isCurrentMonth && index % 7 !== 0 && index % 7 !== 6"
-              class="pa-2"
-            >
-              <div
-                class="assignment-slot mb-2"
-                :class="{ assigned: getAssignmentsForDay(day)[0] }"
-                @click="openEditDialog(day, 0)"
-              >
+            <div v-if="day.isCurrentMonth && index % 7 !== 0 && index % 7 !== 6" class="pa-2">
+              <div class="assignment-slot mb-2" :class="{ assigned: getAssignmentsForDay(day)[0] }"
+                @click="openEditDialog(day, 0)">
                 <span>{{ getAssignmentsForDay(day)[0] || "ເລືອກ" }}</span>
                 <v-icon small>{{
                   getAssignmentsForDay(day)[0] ? "mdi-pencil" : "mdi-menu-down"
                 }}</v-icon>
               </div>
-              <div
-                class="assignment-slot"
-                :class="{ assigned: getAssignmentsForDay(day)[1] }"
-                @click="openEditDialog(day, 1)"
-              >
+              <div class="assignment-slot" :class="{ assigned: getAssignmentsForDay(day)[1] }"
+                @click="openEditDialog(day, 1)">
                 <span>{{ getAssignmentsForDay(day)[1] || "ເລືອກ" }}</span>
                 <v-icon small>{{
                   getAssignmentsForDay(day)[1] ? "mdi-pencil" : "mdi-menu-down"
@@ -121,24 +91,15 @@
       </div>
     </v-sheet>
 
-    <AssignmentEditDialog
-      v-model="editDialog.show"
-      :employees="employees"
-      :initial-employee="currentEditingAssignment"
-      @save="handleAssignmentSave"
-    />
+    <AssignmentEditDialog v-model="editDialog.show" :employees="employees" :initial-employee="currentEditingAssignment"
+      @save="handleAssignmentSave" />
 
-    <AddReportDialog
-      v-model="taskDialog.show"
-      :day="taskDialog.day"
-      :initial-log-data="currentEditingLogData"
-      @save="handleTaskSave"
-    />
+    <AddReportDialog v-model="taskDialog.show" :day="taskDialog.day" :initial-log-data="currentEditingLogData"
+      @save="handleTaskSave" />
 
-    <ViewReportDialog
-      v-model="viewDialog.show"
-      :log-data="viewDialog.logData"
-    />
+    <ViewReportDialog v-model="viewDialog.dialog" :log-data="viewDialog.logData" />
+    <ViewOtTime v-model="viewOtTimeDialog" :ot-data="otData" />
+
   </v-container>
 </template>
 
@@ -147,19 +108,31 @@
 import AddReportDialog from "~/components/OtManagement/AddReportDialog.vue";
 import AssignmentEditDialog from "~/components/OtManagement/AssignmentEditDialog.vue";
 import ViewReportDialog from "~/components/OtManagement/ViewReportDialog.vue"; // <-- เพิ่มตรงนี้
+import ViewOtTime from "./ViewOtTime.vue";
 
 export default {
   // Register component
   components: {
     AddReportDialog,
     AssignmentEditDialog,
-    ViewReportDialog, // <-- เพิ่มตรงนี้
+    ViewReportDialog,
+    ViewOtTime // <-- เพิ่มตรงนี้
   },
   data() {
     const today = new Date();
     return {
       selectedMonth: today.getMonth(),
       currentYear: today.getFullYear(),
+      viewOtTimeDialog: false,
+      otData: [
+        { name: "ເພັດສີມູ", start: "18:00", end: "21:00", hours: 3 },
+        { name: "ລິຕ້າ", start: "18:00", end: "21:00", hours: 6 },
+        { name: "Meena", start: "18:00", end: "21:00", hours: 3 },
+        { name: "ທະມູນທອງ", start: "18:00", end: "21:00", hours: 9 },
+        { name: "ສີສີມພອນ", start: "18:00", end: "21:00", hours: 9 },
+        { name: "ສອນສັກສີດ", start: "18:00", end: "21:00", hours: 9 },
+        { name: "ຫັດໃຈ", start: "18:00", end: "21:00", hours: 9 },
+      ],
       today: {
         date: today.getDate(),
         month: today.getMonth(),
@@ -261,6 +234,43 @@ export default {
     },
   },
   methods: {
+    openOtDialog() {
+      this.otData = this.computeMonthlyOtRows();
+      this.viewOtTimeDialog = true;
+    },
+    computeMonthlyOtRows() {
+      const month = this.selectedMonth;
+      const year = this.currentYear;
+      const startDate = new Date(year, month, 1);
+      const endDate = new Date(year, month + 1, 0);
+
+      const employeeToHours = {};
+      const employeeToTimeLabel = {};
+
+      for (let day = 1; day <= endDate.getDate(); day++) {
+        const key = `${year}-${month + 1}-${day}`;
+        const assignmentsForDay = this.assignments[key] || [];
+
+        // Example rule: each assignment earns 3 hours, time window 18:00-21:00
+        const hoursForAssignment = 3;
+        const timeLabel = "18:00 - 21:00";
+
+        assignmentsForDay.forEach((employeeName) => {
+          if (!employeeName) return;
+          employeeToHours[employeeName] = (employeeToHours[employeeName] || 0) + hoursForAssignment;
+          employeeToTimeLabel[employeeName] = timeLabel; // same for all rows here
+        });
+      }
+
+      return Object.keys(employeeToHours).map((name) => ({
+        name,
+        time: employeeToTimeLabel[name],
+        hours: employeeToHours[name],
+      }));
+    },
+    handleViewOtTime(otHours) {
+      console.log('OT Hours:', otHours);
+    },
     getDayKey(day) {
       if (!day || !day.isCurrentMonth) return null;
       return `${day.year}-${day.month + 1}-${day.date}`;
@@ -338,26 +348,32 @@ export default {
   overflow-x: auto;
   max-height: 70vh;
 }
+
 .calendar-grid-container {
   display: grid;
   grid-template-columns: repeat(7, minmax(100px, 1fr));
   border: 1px solid #e0e0e0;
   min-width: 700px;
 }
+
 .day-cell {
   border-right: 1px solid #e0e0e0;
   border-bottom: 1px solid #e0e0e0;
   min-height: 100px;
 }
+
 .day-cell:nth-child(7n) {
   border-right: none;
 }
+
 .day-cell:nth-last-child(-n + 7) {
   border-bottom: none;
 }
+
 .other-month {
   background-color: #fafafa;
 }
+
 .assignment-slot {
   display: flex;
   justify-content: space-between;
@@ -368,6 +384,7 @@ export default {
   cursor: pointer;
   background-color: #f7f7f7;
 }
+
 .assignment-slot.assigned {
   background-color: #ff9800;
   color: #000000;
