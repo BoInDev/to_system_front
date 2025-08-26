@@ -1,4 +1,6 @@
 import colors from "vuetify/es5/util/colors";
+// import dotenv from ""
+
 
 export default {
   // Disable server-side rendering: https://go.nuxtjs.dev/ssr-mode
@@ -32,6 +34,7 @@ export default {
   // Global CSS: https://go.nuxtjs.dev/config-css
   css: [],
 
+
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins
   plugins: [],
 
@@ -47,13 +50,19 @@ export default {
   // Modules: https://go.nuxtjs.dev/config-modules
   modules: [
     // https://go.nuxtjs.dev/axios
-    "@nuxtjs/axios",
+    "@nuxtjs/axios", '@nuxtjs/proxy'
   ],
 
   // Axios module configuration: https://go.nuxtjs.dev/config-axios
   axios: {
-    // Workaround to avoid enforcing hard-coded localhost:3000: https://github.com/nuxt-community/axios-module/issues/308
-    baseURL: "/",
+    proxy: true
+  },
+  proxy: {
+   "/api/": {
+      target: process.env.BASE_URL_AUTHUSER,
+      pathRewrite: { "^/api/": "/" },
+      changeOrigin: true,
+    },
   },
 
   // Vuetify module configuration: https://go.nuxtjs.dev/config-vuetify
