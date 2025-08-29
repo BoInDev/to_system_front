@@ -1,11 +1,14 @@
 <template>
-  <v-dialog v-model="dialog" persistent max-width="460px">
-    <v-card class="rounded-xl">
-      <!-- Header -->
-      <v-card-title class="d-flex justify-space-between align-center pt-2 px-4">
-        <span class="text-subtitle-1 font-weight-bold">ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້</span>
-        <v-btn icon="mdi-close" variant="text" @click="closeDialog"></v-btn>
-      </v-card-title>
+  <v-row justify="center">
+    <v-dialog
+      v-model="dialog"
+      persistent
+      max-width="600px"
+    >
+      <v-card>
+        <v-card-title>
+          <span class="text-h5">User Profile</span>
+        </v-card-title>
 
       <v-card-text class="pt-0 pb-0">
         <v-container fluid class="pa-2">
@@ -33,7 +36,7 @@
               </v-col>
 
               <!-- Gender -->
-              <v-col cols="12">
+              <!-- <v-col cols="12">
                 <label>ເພດ</label>
                 <v-radio-group
                   v-model="user.gender"
@@ -44,10 +47,10 @@
                   <v-radio label="ຍິງ" value="female" />
                   <v-radio label="ຊາຍ" value="male" />
                 </v-radio-group>
-              </v-col>
+              </v-col> -->
 
               <!-- Village / District / Province -->
-              <v-col cols="4">
+              <!-- <v-col cols="4">
                 <v-select
                   v-model="user.village"
                   :items="villageList"
@@ -76,7 +79,7 @@
                   variant="outlined"
                   hide-details="auto"
                 />
-              </v-col>
+              </v-col> -->
 
               <!-- Position -->
               <v-col cols="12">
@@ -118,42 +121,33 @@
           </v-form>
         </v-container>
       </v-card-text>
-
-      <!-- Buttons -->
-      <v-card-actions class="justify-end pa-2">
-        <v-btn
-          @click="closeDialog"
-          variant="flat"
-          color="grey-lighten-2"
-          class="px-6 rounded-lg"
-          height="40px"
-        >
-          <span class="font-weight-bold text-grey-darken-1">ຍົກເລີກ</span>
-        </v-btn>
-        <v-btn
-          @click="saveUser"
-          color="#0A5182"
-          variant="flat"
-          class="px-6 ml-2 rounded-lg text-white"
-          height="40px"
-        >
-          <span class="font-weight-bold">ບັນທຶກ</span>
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="blue darken-1"
+            text
+            @click="dialog = false"
+          >
+            Close
+          </v-btn>
+          <v-btn
+            color="blue darken-1"
+            text
+            @click="dialog = false"
+          >
+            Save
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </v-row>
 </template>
-
 <script>
-export default {
-  name: "AddUserForm",
-  props: {
-    value: { type: Boolean, required: true },
-  },
-  data() {
-    return {
-      dialog: this.value,
-      showPassword: false,
+  export default {
+   data(){
+    return{
+      dialog: false,
+       showPassword: false,
       user: {
         firstName: "",
         lastName: "",
@@ -166,33 +160,16 @@ export default {
         password: "",
       },
       // Mock data
-      provinceList: ["ວຽງຈັນ", "ຈຳປາສັກ", "ຫຼວງພຣະບາງ"],
-      districtList: ["ໄຊເສດຖາ", "ຈັນທະບູລີ", "ສີໂຄດຕະບອງ"],
-      villageList: ["ດົງໂດກ", "ຫາດຊາຍຟອງ", "ດົງປ່າແຫຼງ"],
-      //
-      positionList: ["ພະນັກງານ", "ຫົວໜ້າພະແນກ", "ຜູ້ຈັດການ", "ຜູ້ອຳນວຍການ"],
-    };
-  },
-  watch: {
-    value(val) {
-      this.dialog = val;
-    },
-    dialog(val) {
-      this.$emit("input", val);
-    },
-  },
-  methods: {
-    closeDialog() {
-      this.dialog = false;
-    },
-    saveUser() {
-      this.$emit("save", { ...this.user });
-      this.closeDialog();
-    },
-  },
-};
-</script>
+      // provinceList: ["ວຽງຈັນ", "ຈຳປາສັກ", "ຫຼວງພຣະບາງ"],
+      // districtList: ["ໄຊເສດຖາ", "ຈັນທະບູລີ", "ສີໂຄດຕະບອງ"],
+      // villageList: ["ດົງໂດກ", "ຫາດຊາຍຟອງ", "ດົງປ່າແຫຼງ"],
+      // //
+      positionList: ["1", "2", "3", "4"],
 
+    }
+   }
+  }
+</script>
 <style scoped>
 .v-btn {
   text-transform: none;

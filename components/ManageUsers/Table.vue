@@ -1,80 +1,91 @@
-<!-- componenets/Table/index.vue -->
 <template>
   <div class="table-container">
-    <v-simple-table class="table-responsive">
-      <template v-slot:default>
-        <thead>
-          <tr style="background-color: #BCE2FB;">
-            <th class="text-center header-text">ລຳດັບ</th>
-            <th class="text-center header-text">ເບີໂທລະສັບ</th>
-            <th class="text-center header-text">ຊື່ ແລະ ນາມສະກຸນ</th>
-            <th class="text-center header-text">ຕຳແໜ່ງ</th>
-            <th class="text-center header-text">ສະຖານະ</th>
-            <th class="text-center header-text">ຈັດການ</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(item, index) in paginatedDesserts"
-            :key="item.id"
-            :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
-          >
-            <td class="text-center">{{ item.id }}</td>
-            <td class="text-center">{{ item.phone }}</td>
-            <td class="text-center">{{ item.fullname }}</td>
-            <td class="text-center">{{ item.position }}</td>
-            <td class="text-center">{{ item.status }}</td>
-            <td class="text-center">
-              <!-- ✏️ ปุ่มแก้ไข -->
-              <v-btn icon color="#0777C2" @click="openEditDialog(item)">
-                <v-icon>mdi-pencil-outline</v-icon>
-              </v-btn>
-              <!-- 🗑️ ปุ่มลบ -->
-              <v-btn icon color="#CE2122" @click="openDeleteDialog(item)">
-                <v-icon>mdi-delete</v-icon>
-              </v-btn>
-              <!-- ✅ ADDED: ເພີ່ມ @click handler ໃສ່ປຸ່ມ reset password -->
-              <v-btn icon color="#6A6A6A" @click="openRefreshDialog(item)">
-                <v-icon>mdi-lock-reset</v-icon>
-              </v-btn>
-            </td>
-          </tr>
-        </tbody>
-      </template>
-    </v-simple-table>
-
-    <!-- Pagination -->
-    <div class="pagination-wrapper">
-      <v-pagination
-        v-model="page"
-        :length="totalPages"
-        :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
-        class="custom-pagination"
-      ></v-pagination>
+    <!-- ✅ ADDED: แสดงสถานะ Loading -->
+    <div v-if="$fetchState.pending" class="loading-state">
+      <p>ກຳລັງໂຫຼດຂໍ້ມູນ...</p>
+      <v-progress-circular indeterminate color="primary"></v-progress-circular>
     </div>
+<!-- ✅ ADDED: แสดงข้อผิดพลาด -->
+<div v-else-if="$fetchState.error" class="error-state">
+  <p>ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດຂໍ້ມູນ: {{ $fetchState.error.message }}</p>
+  <v-btn @click="$fetch">ລອງใหມ່</v-btn>
+</div>
 
-    <!-- Dialog ຢືນຢັນການລຶບ -->
-    <v-dialog v-model="dialogDelete" max-width="478px" persistent>
-      <!-- ... (code ຄືເກົ່າ) ... -->
-    </v-dialog>
+<!-- ✅ CHANGED: แสดงตารางเมื่อโหลดข้อมูลสำเร็จ -->
+<div v-else>
+  <v-simple-table class="table-responsive">
+    <template v-slot:default>
+      <thead>
+        <tr style="background-color: #BCE2FB;">
+          <!-- ✅ CHANGED: ปรับ Header ให้ตรงกับข้อมูลจาก API -->
+          <th class="text-center header-text">ລຳດັບ</th>
+          <th class="text-center header-text">ເບີໂທລະສັບ</th>
+          <th class="text-center header-text">ຊື່ ແລະ ນາມສະກຸນ</th>
+          <th class="text-center header-text">ຕຳແໜ່ງ</th>
+          <th class="text-center header-text">ສະຖານະ</th> <!-- หมายเหตุ: คอลัมน์นี้ไม่มีใน Query เราจะจัดการมัน -->
+          <th class="text-center header-text">ຈັດການ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- ✅ CHANGED: วนลูปจาก paginatedDesserts เหมือนเดิม แต่ข้อมูลข้างในมาจาก API -->
+        <tr
+          v-for="(item, index) in paginatedDesserts"
+          :key="item.id"
+          :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
+        >
+          <!-- ✅ CHANGED: ปรับ Field ให้ตรงกับ API -->
+          <td class="text-center">{{ (page - 1) * itemsPerPage + index + 1 }}</td>
+          <td class="text-center">{{ item.phone_number }}</td>
+          <td class="text-center">{{ item.full_name }}</td>
+          <td class="text-center">{{ item.role_name }}</td>
+          <td class="text-center">{{ item.status || 'Active' }}</td> <!-- แสดงค่า default ถ้าไม่มี status ใน API -->
+          <td class="text-center">
+            <v-btn icon color="#0777C2" @click="openEditDialog(item)">
+              <v-icon>mdi-pencil-outline</v-icon>
+            </v-btn>
+            <v-btn icon color="#CE2122" @click="openDeleteDialog(item)">
+              <v-icon>mdi-delete</v-icon>
+            </v-btn>
+            <v-btn icon color="#6A6A6A" @click="openRefreshDialog(item)">
+              <v-icon>mdi-lock-reset</v-icon>
+            </v-btn>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+  </v-simple-table>
 
-    <!-- 📝 Dialog EditUserForm -->
-    <EditUserForm
-      v-model="editDialog"
-      :value="editDialog"
-      @save="updateUser"
-      ref="editForm"
-    />
+  <!-- Pagination (ไม่เปลี่ยนแปลง) -->
+  <div class="pagination-wrapper">
+    <v-pagination
+      v-model="page"
+      :length="totalPages"
+      :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
+      class="custom-pagination"
+    ></v-pagination>
+  </div>
+</div>
 
-    <!-- ✅ ADDED: ເພີ່ມ Refresh component ເຂົ້າมาใน template -->
-    <RefreshPasswordForm
-      v-model="refreshDialog"
-      :user="userToRefresh"
-    />
+<!-- Dialog ຢືນຢັນການລຶບ -->
+<v-dialog v-model="dialogDelete" max-width="478px" persistent>
+  <!-- ... (code ຄືເກົ່າ) ... -->
+</v-dialog>
 
+<!-- 📝 Dialog EditUserForm -->
+<EditUserForm
+  v-model="editDialog"
+  :value="editDialog"
+  @save="updateUser"
+  ref="editForm"
+/>
+
+<!-- ✅ ADDED: ເພີ່ມ Refresh component ເຂົ້າมาใน template -->
+<RefreshPasswordForm
+  v-model="refreshDialog"
+  :user="userToRefresh"
+/>
   </div>
 </template>
-
 <script>
 import EditUserForm from "@/components/ManageUsers/EditUserForm.vue"
 // ✅ ADDED: 1. Import Refresh component
@@ -85,21 +96,45 @@ export default {
   components: { EditUserForm, RefreshPasswordForm },
   data() {
     return {
+      // ✅ CHANGED: เริ่มต้น desserts เป็น array ว่าง
+      desserts: [],
       page: 1,
       itemsPerPage: 8,
       dialogDelete: false,
       editDialog: false,
       itemToDelete: null,
       selectedUser: null,
-      // ✅ ADDED: 3. ເພີ່ມ state ສໍາລັບ Refresh dialog
-      refreshDialog: false, // state ເປີດ/ປິດ dialog ປ່ຽນລະຫັດ
-      userToRefresh: null, // user ທີ່ເລືອກມາປ່ຽນລະຫັດ
-      desserts: [
-        { id: 1, phone: '020-12345678', fullname: 'ຈອນ ສັນ', position: 'Frontend', status: 'Active' },
-        { id: 2, phone: '020-87654321', fullname: 'ຕຸກກີ້', position: 'Backend', status: 'Inactive' },
-        { id: 3, phone: '020-11112222', fullname: 'ເພັດ', position: 'Frontend', status: 'Active' },
-        // ...
-      ]
+      refreshDialog: false,
+      userToRefresh: null,
+    }
+  },
+  async fetch() {
+    try {
+      // ใช้ $get ซึ่งจะ return body ของ response โดยตรง
+      const responseData = await this.$axios.$post('/api/getAll/employee'); // หรือ /api/employee ตามที่คุณเรียก
+
+      console.log('API Response Received:', responseData); // ยังคงเก็บไว้เพื่อดีบักได้
+
+      // ✅ CHANGED: เปลี่ยนจาก responseData.data เป็น responseData.message
+      if (responseData && responseData.success && Array.isArray(responseData.message)) {
+
+        // ✅ CHANGED: เปลี่ยนจาก responseData.data.map เป็น responseData.message.map
+        this.desserts = responseData.message.map((user, index) => ({
+          ...user,
+          // เพิ่ม id ที่ไม่ซ้ำกันสำหรับ v-for :key
+          // ถ้ามี user_id หรือ employee_id จาก DB ให้ใช้ค่านั้นแทน
+          id: user.employee_id || user.id || `${user.phone_number}-${index}`
+        }));
+
+        console.log('Processed Desserts:', this.desserts); // ตรวจสอบข้อมูลหลังแปลง
+
+      } else {
+        console.warn('API response is not in the expected format or message is not an array.');
+        this.desserts = []; // ถ้าข้อมูลผิดรูปแบบ ให้เป็นค่าว่าง
+      }
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      this.desserts = []; // กรณีเกิด error ให้เป็นค่าว่าง
     }
   },
   computed: {

@@ -10,7 +10,7 @@
       <v-col cols="auto">
         <v-btn
           color="#0A5182"
-          @click="openAddEmployeeDialog"
+          @click="openAddEmployeeDialog()"
           large
           class="rounded-lg"
         >
@@ -30,6 +30,7 @@
     <v-card class="mt-2">
       <Table/>
     </v-card>
+    <ManageUsersAddUserForm :key="1" ref="Create_Employee" />
   </div>
 </template>
 
@@ -53,7 +54,7 @@ export default {
   methods: {
     // เปิด dialog
     openAddEmployeeDialog() {
-      this.dialog = true
+this.$refs['Create_Employee'].dialog = true
     },
 
     // บันทึกข้อมูลพนักงาน

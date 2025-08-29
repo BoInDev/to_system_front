@@ -17,18 +17,24 @@
       <template v-slot:activator="{ on, attrs }">
         <v-btn text rounded v-bind="attrs" v-on="on" class="px-2 mt-3">
           <v-avatar color="primary" size="36" class="mr-2">
-            <span class="white--text text-h6">ສ</span>
+            <span class="white--text text-h6">
+              {{ user.first_name ? user.first_name.charAt(0) : "" }}
+            </span>
           </v-avatar>
           <div class="d-none d-sm-flex flex-column text-left ml-2">
-            <span class="black--text font-weight-bold" style="line-height: 1;">ສົມສີ</span>
-            <span class="black--text" style="font-size: 0.7rem;">ຜູ້ຈັດການ HR</span>
+            <span class="black--text font-weight-bold" style="line-height: 1">{{
+              user.first_name
+            }}</span>
+            <span class="black--text" style="font-size: 0.7rem">{{
+              user.role_name
+            }}</span>
           </div>
           <v-icon right color="black">mdi-chevron-down</v-icon>
         </v-btn>
       </template>
 
       <v-list dense>
-        <v-list-item link @click="Userprofile  ">
+        <v-list-item link @click="Userprofile">
           <v-list-item-icon class="mr-3">
             <v-icon>mdi-account-circle-outline</v-icon>
           </v-list-item-icon>
@@ -42,7 +48,9 @@
             <v-icon color="error">mdi-logout</v-icon>
           </v-list-item-icon>
           <v-list-item-content>
-            <v-list-item-title class="error--text">ອອກຈາກລະບົບ</v-list-item-title>
+            <v-list-item-title class="error--text"
+              >ອອກຈາກລະບົບ</v-list-item-title
+            >
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -51,29 +59,27 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
+import { mapState } from "vuex";
 
 export default {
-  name: 'Navbar',
+  name: "Navbar",
   computed: {
-    // ດຶງ pageTitle ຈາກ store ເພື່ອນຳມາໃຊ້
-    ...mapGetters(['pageTitle']),
+    ...mapState("authUser", ["user"]),
   },
   methods: {
     handleLogout() {
       try {
-        localStorage.removeItem('auth_token')
-        this.$router.push('/login')
+        localStorage.removeItem("auth_token");
+        this.$router.push("/login");
       } catch (error) {
-        console.error('ມີຂໍ້ຜິດພາດໃນຂະນະອອກຈາກລະບົບ:', error)
+        console.error("ມີຂໍ້ຜິດພາດໃນຂະນະອອກຈາກລະບົບ:", error);
       }
     },
-    Userprofile(){
-      this.$router.push('/profile');
-
-    }
+    Userprofile() {
+      this.$router.push("/profile");
+    },
   },
-}
+};
 </script>
 
 <style scoped>
@@ -83,7 +89,8 @@ export default {
   margin-top: 20px !important;
   height: 81px !important;
   border-radius: 12px !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
 }
 .toolbar-title-style {
   font-size: 20px !important;
