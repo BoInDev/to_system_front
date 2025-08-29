@@ -63,6 +63,11 @@ export default {
       pathRewrite: { "^/api/": "/" },
       changeOrigin: true,
     },
+    //  '/api/masterdata/': { // สร้าง path ใหม่สำหรับ masterdata
+    //   target: 'http://localhost:7878',
+    //   pathRewrite: { '^/api/masterdata/': '/masterdata/' }, // แปลง /api/masterdata/ เป็น /masterdata/
+    //   changeOrigin: true,
+    // },
   },
 
   // Vuetify module configuration: https://go.nuxtjs.dev/config-vuetify
