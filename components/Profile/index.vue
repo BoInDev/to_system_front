@@ -1,3 +1,4 @@
+<!-- components/Profile/index.vue -->
 <template>
   <div class="allDiv">
     <v-container fluid class="container1">

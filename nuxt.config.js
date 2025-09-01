@@ -50,7 +50,9 @@ export default {
   // Modules: https://go.nuxtjs.dev/config-modules
   modules: [
     // https://go.nuxtjs.dev/axios
-    "@nuxtjs/axios", '@nuxtjs/proxy'
+    "@nuxtjs/axios",
+    "@nuxtjs/proxy",
+    "@nuxtjs/dotenv"
   ],
 
   // Axios module configuration: https://go.nuxtjs.dev/config-axios
@@ -58,16 +60,16 @@ export default {
     proxy: true
   },
   proxy: {
-   "/api/": {
-      target: process.env.BASE_URL_AUTHUSER,
+      "/api/masterdata/": {
+      target: process.env.BASE_URL_MASTERDATA, // ✅ ใช้ค่า env
+      pathRewrite: { "^/api/masterdata/": "/" },
+      changeOrigin: true,
+    },
+    "/api/": {
+      target: process.env.BASE_URL_AUTHUSER, // ✅ ใช้ค่า env
       pathRewrite: { "^/api/": "/" },
       changeOrigin: true,
     },
-    //  '/api/masterdata/': { // สร้าง path ใหม่สำหรับ masterdata
-    //   target: 'http://localhost:7878',
-    //   pathRewrite: { '^/api/masterdata/': '/masterdata/' }, // แปลง /api/masterdata/ เป็น /masterdata/
-    //   changeOrigin: true,
-    // },
   },
 
   // Vuetify module configuration: https://go.nuxtjs.dev/config-vuetify
