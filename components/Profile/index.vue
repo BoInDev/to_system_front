@@ -64,28 +64,38 @@
           @save="saveAddress"
         />
 
+        <!-- ✅ ເພີ່ມ Success Dialog ເຂົ້າມາບ່ອນນີ້ -->
+        <SuccessDialog
+          v-model="showSuccessDialog"
+          :message="successMessage"
+        />
+
       </v-card>
     </v-container>
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState,mapMutations } from 'vuex';
 import PersonalEditDialog from '~/components/Profile/PersonEditDialog.vue';
 import AddressEditDialog from '~/components/Profile/AddressEditDialog.vue';
+import SuccessDialog from '~/components/Shared/SuccessDialog.vue'; // ✅ Import component ໃໝ່
 
 export default {
   components: {
     PersonalEditDialog,
     AddressEditDialog,
+    SuccessDialog, // ✅ ລົງທະບຽນ component
   },
   data() {
     return {
       preview: null,
       dialogPersonal: false,
       dialogAddress: false,
+      showSuccessDialog: false, // ✅ data ສຳລັບຄວບຄຸມການສະແດງຜົນ
+      successMessage: '', // ✅ data ສຳລັບຂໍ້ຄວາມ
       form: {
-        employee_id: null, // 👈 เพิ่ม employee_id ตรงนี้
+        employee_id: null,
         firstName: '',
         lastName: '',
         gender: '',
@@ -101,15 +111,15 @@ export default {
   },
   computed: {
     ...mapState('authUser', ['user']),
-    // ส่ง employee_id ไปด้วย
     personalData() {
+      // ຂໍ້ມູນທີ່ສົ່ງໄປຫາ Dialog ຍັງຄືເກົ່າ
       const { employee_id, firstName, lastName, gender, phone, position } = this.form;
       return { employee_id, firstName, lastName, gender, phone, position };
     }
   },
   mounted() {
     if (this.user) {
-      this.form.employee_id = this.user.employee_id || null; // 👈 กำหนดค่า employee_id
+      this.form.employee_id = this.user.employee_id || null;
       this.form.firstName = this.user.first_name || '';
       this.form.lastName = this.user.last_name || '';
       this.form.position = this.user.role_name || '';
@@ -118,21 +128,41 @@ export default {
     }
   },
   methods: {
+    ...mapMutations('authUser', ['UPDATE_USER_PROFILE']),
     onFileChange(event) {
       const file = event.target.files[0];
       if (file) this.preview = URL.createObjectURL(file);
     },
     savePersonal(updatedData) {
+      // 1. ອັບເດດຂໍ້ມູນໃນຫນ້າ UI
       Object.assign(this.form, updatedData);
+
+      const profilePayload = {
+        first_name: updatedData.firstName,
+        last_name: updatedData.lastName,
+        phone: updatedData.phone,
+        gender: updatedData.gender,
+        role_name: updatedData.position,
+      }
+
+      this.UPDATE_USER_PROFILE(profilePayload);
+      // 2. ກະກຽມ ແລະ ສະແດງ Success Dialog
+      this.successMessage = 'ອັບເດດຂໍ້ມູນສ່ວນຕົວສຳເລັດແລ້ວ.';
+      this.showSuccessDialog = true;
     },
     saveAddress(updatedAddress) {
       this.form.address = { ...updatedAddress };
+
+      // ສາມາດເພີ່ມ Success Dialog ສຳລັບທີ່ຢູ່ໄດ້ຄືກັນ
+      this.successMessage = 'ອັບເດດຂໍ້ມູນທີ່ຢູ່ສຳເລັດແລ້ວ.';
+      this.showSuccessDialog = true;
     },
   },
 };
 </script>
 
 <style scoped>
+/* style ບໍ່ມີການປ່ຽນແປງ */
 .position-relative { position: relative; }
 .position-absolute { position: absolute; }
 .text-grey { color: #6b7280; }

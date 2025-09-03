@@ -13,8 +13,9 @@ export const mutations = {
   },
 };
 
+// ... (state and mutations are the same)
+
 export const actions = {
-  // Action สำหรับอัปเดตข้อมูลพนักงาน
   async update({ commit }, employeeData) {
     commit("SET_UPDATE_STATUS", "loading");
     commit("SET_UPDATE_ERROR", null);
@@ -24,25 +25,25 @@ export const actions = {
         throw new Error("Employee ID is required for update.");
       }
 
-      // ✅ ใช้ employeeData แทน payload
-      const response = await this.$axios.put(
-        "/api/masterdata/update/employee/profile",
-        employeeData
-      );
+      // 1. ສົ່ງ request ໄປຫາ API
+      // ຖ້າ API ຕອບກັບດ້ວຍ status 4xx ຫຼື 5xx, axios ຈະ throw error ໂດຍອັດຕະໂນມັດ
+      await this.$axios.put("/api/masterdata/update/employee/profile", employeeData);
 
-      if (response.data && response.data.status === 200) {
-        commit("SET_UPDATE_STATUS", "success");
-        return true;
-      } else {
-        throw new Error(response.data.message || "Failed to update employee");
-      }
+      // 2. ຖ້າ code ແລ່ນມາຮອດຈຸດນີ້ໄດ້, ສະແດງວ່າ request ສຳເລັດ (HTTP status 2xx)
+      commit("SET_UPDATE_STATUS", "success");
+      return true; // ສົ່ງຄ່າ true ກັບໄປບອກວ່າສຳເລັດ
+
     } catch (error) {
-      console.error("Error updating employee:", error);
+      // 3. catch block ຈະເຮັດວຽກເມື່ອມີ Network error ຫຼື API ຕອບກັບດ້ວຍ status 4xx/5xx
+      console.error("Error updating employee. Full error object:", error);
+
+      // ໃຊ້ error message ຈາກ response ຂອງ API ຖ້າມີ
       const errorMessage =
-        error.response?.data?.message || "เกิดข้อผิดพลาดในการอัปเดตข้อมูล";
+        error.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດຂໍ້ມູນ";
+
       commit("SET_UPDATE_ERROR", errorMessage);
       commit("SET_UPDATE_STATUS", "error");
-      return false;
+      return false; // ສົ່ງຄ່າ false ກັບໄປບອກວ່າລົ້ມເຫຼວ
     }
   },
 };

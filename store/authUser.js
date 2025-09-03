@@ -1,3 +1,4 @@
+export const namespaced = true;
 export const state = () => ({
   token: process.client ? localStorage.getItem('token') || null : null,
   user: process.client ? JSON.parse(localStorage.getItem('user')) || null : null
@@ -15,6 +16,14 @@ export const mutations = {
     if (process.client) {
       localStorage.setItem('user', JSON.stringify(user))
     }
+  },
+  UPDATE_USER_PROFILE(state,updateProfileData){
+  if (state.user){
+    state.user = {...state.user,...updateProfileData}
+    if (process.client){
+      localStorage.setItem('user',JSON.stringify(state.user))
+    }
+  }
   },
   clearAuth(state) {
     state.token = null
