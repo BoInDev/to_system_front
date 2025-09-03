@@ -97,7 +97,7 @@
     <AddReportDialog v-model="taskDialog.show" :day="taskDialog.day" :initial-log-data="currentEditingLogData"
       @save="handleTaskSave" />
 
-    <ViewReportDialog v-model="viewDialog.dialog" :log-data="viewDialog.logData" />
+    <ViewReportDialog v-model="viewDialog.show" :log-data="viewDialog.logData" />
     <ViewOtTime v-model="viewOtTimeDialog" :ot-data="otData" />
 
   </v-container>

@@ -1,4 +1,3 @@
-<!-- components/Profile/index.vue -->
 <template>
   <div class="allDiv">
     <v-container fluid class="container1">
@@ -6,7 +5,7 @@
         <!-- Header Profile -->
         <v-row align="center" class="mb-6">
           <v-col cols="auto">
-             <div style="position: relative; display: inline-block; margin-left: -30px;">
+            <div style="position: relative; display: inline-block; margin-left: -30px;">
               <v-avatar size="150" color="#f0f0f0" style="border-radius: 50%; position: relative; overflow: hidden; cursor: pointer;" @click="$refs.fileInput.click()">
                 <img v-if="preview" :src="preview" style="object-fit: cover; width: 90%; height: 90%" />
                 <v-icon v-else size="170" color="#363636" style="line-height: 150px">mdi-account-circle</v-icon>
@@ -86,6 +85,7 @@ export default {
       dialogPersonal: false,
       dialogAddress: false,
       form: {
+        employee_id: null, // 👈 เพิ่ม employee_id ตรงนี้
         firstName: '',
         lastName: '',
         gender: '',
@@ -101,14 +101,15 @@ export default {
   },
   computed: {
     ...mapState('authUser', ['user']),
-    // สร้าง computed เพื่อส่งเฉพาะข้อมูลส่วนตัวไปให้ Dialog
+    // ส่ง employee_id ไปด้วย
     personalData() {
-        const { firstName, lastName, gender, phone, position } = this.form;
-        return { firstName, lastName, gender, phone, position };
+      const { employee_id, firstName, lastName, gender, phone, position } = this.form;
+      return { employee_id, firstName, lastName, gender, phone, position };
     }
   },
   mounted() {
     if (this.user) {
+      this.form.employee_id = this.user.employee_id || null; // 👈 กำหนดค่า employee_id
       this.form.firstName = this.user.first_name || '';
       this.form.lastName = this.user.last_name || '';
       this.form.position = this.user.role_name || '';
@@ -121,11 +122,9 @@ export default {
       const file = event.target.files[0];
       if (file) this.preview = URL.createObjectURL(file);
     },
-    // รับข้อมูลจาก event 'save' ของ PersonalEditDialog
     savePersonal(updatedData) {
       Object.assign(this.form, updatedData);
     },
-    // รับข้อมูลจาก event 'save' ของ AddressEditDialog
     saveAddress(updatedAddress) {
       this.form.address = { ...updatedAddress };
     },
