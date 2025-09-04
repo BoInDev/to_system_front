@@ -1,104 +1,99 @@
-// store/address.js
+// FILE: store/address.js
 
-// --- State, Mutations (เหมือนเดิม) ---
 export const state = () => ({
-  addressHierarchy: {},
+  provinces: [],
+  districts: [],
+  villages: [],
   loading: false,
   error: null,
 });
 
 export const mutations = {
-  SET_LOADING(state, isLoading) {
-    state.loading = isLoading;
-  },
-  SET_ERROR(state, error) {
-    state.error = error;
-  },
-  SET_ADDRESS_HIERARCHY(state, hierarchy) {
-    state.addressHierarchy = hierarchy;
+  SET_LOADING(state, isLoading) { state.loading = isLoading; },
+  SET_ERROR(state, error) { state.error = error; },
+  SET_ADDRESSES(state, { provinces, districts, villages }) {
+    state.provinces = provinces;
+    state.districts = districts;
+    state.villages = villages;
   },
 };
 
-// --- Actions (ส่วนที่แก้ไข) ---
 export const actions = {
   async fetchAddresses({ commit, state }) {
-    if (Object.keys(state.addressHierarchy).length > 0) return;
-
+    if (state.provinces.length > 0) return;
     commit("SET_LOADING", true);
     commit("SET_ERROR", null);
 
     try {
-      const response = await this.$axios.post('/api/masterdata/dropdown/village/all')
-
-      // ================================================================
-      //    DEBUGGING POINT: แสดง Body ทั้งหมดที่ Server ส่งกลับมา
-      // ================================================================
-      console.log("Server Response Body (Status 200 OK):", response.data);
-
-      // ---- การป้องกันที่ 1: ใช้ Optional Chaining (?.) ----
-      // หาก `response.data` ไม่มี key `data`, flatAddressList จะเป็น `undefined` แทนที่จะเกิด error
+      const response = await this.$axios.post('/api/masterdata/dropdown/village/all');
       const flatAddressList = response.data?.data;
 
-      // ---- การป้องกันที่ 2: ตรวจสอบว่าเป็น Array ที่มีข้อมูลหรือไม่ ----
-      // ตรวจสอบอย่างเข้มงวดว่า flatAddressList เป็น Array และมีสมาชิกอย่างน้อย 1 ตัว
       if (!Array.isArray(flatAddressList) || flatAddressList.length === 0) {
-        console.warn(
-          "Data received from server is not a valid array or is empty."
-        );
-        commit("SET_ADDRESS_HIERARCHY", {}); // ตั้งค่าข้อมูลเป็นว่าง
-        // ไม่ต้อง return ก็ได้ เพราะจะไป finally ต่อ
-      } else {
-        // ถ้าผ่านการตรวจสอบทั้งหมดแล้ว จึงนำไปประมวลผล
-        const hierarchy = flatAddressList.reduce((accumulator, currentItem) => {
-          const { province_name, district_name, village_name } = currentItem;
-          if (!accumulator[province_name]) accumulator[province_name] = {};
-          if (!accumulator[province_name][district_name])
-            accumulator[province_name][district_name] = [];
-          accumulator[province_name][district_name].push(village_name);
-          return accumulator;
-        }, {});
-
-        commit("SET_ADDRESS_HIERARCHY", hierarchy);
+        throw new Error("Invalid or empty address data from API");
       }
+
+      // ✅ [Workaround Logic] สร้าง ID จำลองขึ้นมา
+      const provincesMap = new Map();
+      const districtsMap = new Map();
+      const villages = [];
+
+      let provinceIdCounter = 1;
+      let districtIdCounter = 1;
+
+      flatAddressList.forEach(item => {
+        // --- สร้าง Province ID ---
+        if (!provincesMap.has(item.province_name)) {
+          provincesMap.set(item.province_name, {
+            province_id: provinceIdCounter++, // สร้าง ID ใหม่
+            province_name: item.province_name,
+          });
+        }
+        const currentProvince = provincesMap.get(item.province_name);
+
+        // --- สร้าง District ID ---
+        const districtKey = `${item.province_name}_${item.district_name}`; // Key ที่ไม่ซ้ำกัน
+        if (!districtsMap.has(districtKey)) {
+          districtsMap.set(districtKey, {
+            district_id: districtIdCounter++, // สร้าง ID ใหม่
+            district_name: item.district_name,
+            province_id: currentProvince.province_id, // อ้างอิง ID ของจังหวัดแม่
+          });
+        }
+        const currentDistrict = districtsMap.get(districtKey);
+
+        // --- เพิ่ม Village ---
+        villages.push({
+          village_id: item.village_id, // village_id มีมาอยู่แล้ว
+          village_name: item.village_name,
+          district_id: currentDistrict.district_id, // อ้างอิง ID ของอำเภอแม่
+        });
+      });
+
+      // แปลง Map เป็น Array แล้ว commit
+      commit("SET_ADDRESSES", {
+        provinces: Array.from(provincesMap.values()),
+        districts: Array.from(districtsMap.values()),
+        villages: villages,
+      });
+
     } catch (error) {
-      // Catch block สำหรับจัดการ HTTP Status ที่ไม่ใช่ 2xx (เช่น 401, 404, 500)
-      console.error("An error occurred in the API request:", error);
-
-      if (error.response) {
-        const statusCode = error.response.status;
-        const responseData = error.response.data;
-        console.error(
-          `Server responded with Error Status ${statusCode}:`,
-          responseData
-        );
-
-        const errorMessage =
-          responseData?.message || `Request failed with status ${statusCode}`;
-        commit("SET_ERROR", errorMessage);
-      } else {
-        commit("SET_ERROR", "A network or unknown error occurred.");
-      }
+      console.error("Error fetching addresses:", error);
+      commit("SET_ERROR", error.message || "Failed to fetch addresses");
     } finally {
       commit("SET_LOADING", false);
     }
   },
 };
 
-// --- Getters (เหมือนเดิม) ---
 export const getters = {
   isLoading: (state) => state.loading,
-  provinces: (state) => Object.keys(state.addressHierarchy),
-  districtsByProvince: (state) => (provinceName) => {
-    if (!provinceName || !state.addressHierarchy[provinceName]) return [];
-    return Object.keys(state.addressHierarchy[provinceName]);
+  provinces: (state) => state.provinces,
+  districtsByProvinceId: (state) => (provinceId) => {
+    if (!provinceId) return [];
+    return state.districts.filter(d => d.province_id === provinceId);
   },
-  villagesByDistrict: (state) => (provinceName, districtName) => {
-    if (
-      !provinceName ||
-      !districtName ||
-      !state.addressHierarchy[provinceName]?.[districtName]
-    )
-      return [];
-    return state.addressHierarchy[provinceName][districtName];
+  villagesByDistrictId: (state) => (districtId) => {
+    if (!districtId) return [];
+    return state.villages.filter(v => v.district_id === districtId);
   },
 };

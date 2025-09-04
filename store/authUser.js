@@ -1,3 +1,4 @@
+// store/authUser.js
 export const namespaced = true;
 export const state = () => ({
   token: process.client ? localStorage.getItem('token') || null : null,
@@ -25,6 +26,25 @@ export const mutations = {
     }
   }
   },
+  //--------------------------------------------
+  UPDATE_USER_ADDRESS(state, newAddressData) {
+    if (state.user) {
+      const updatedUser = {
+        ...state.user,
+        province_name: newAddressData.province,
+        district_name: newAddressData.district,
+        village_name: newAddressData.village,
+        village_id: newAddressData.village_id,
+    };
+     state.user = updatedUser;
+
+      if (process.client) {
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        console.log("localStorage updated with new address:", updatedUser);
+      }
+    }
+  },
+
   clearAuth(state) {
     state.token = null
     state.user = null

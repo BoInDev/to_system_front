@@ -2,6 +2,10 @@
 export const state = () => ({
   updateStatus: "idle", // idle | loading | success | error
   updateError: null,
+  //
+  addressUpdateStatus: "idle",
+  addressUpdateError: null,
+
 });
 
 export const mutations = {
@@ -10,6 +14,13 @@ export const mutations = {
   },
   SET_UPDATE_ERROR(state, error) {
     state.updateError = error;
+  },
+  // -----------------------------
+  SET_ADDRESS_UPDATE_STATUS(state, status) {
+    state.addressUpdateStatus = status;
+  },
+  SET_ADDRESS_UPDATE_ERROR(state, error) {
+    state.addressUpdateError = error;
   },
 };
 
@@ -40,10 +51,28 @@ export const actions = {
       // ໃຊ້ error message ຈາກ response ຂອງ API ຖ້າມີ
       const errorMessage =
         error.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດຂໍ້ມູນ";
-
       commit("SET_UPDATE_ERROR", errorMessage);
       commit("SET_UPDATE_STATUS", "error");
       return false; // ສົ່ງຄ່າ false ກັບໄປບອກວ່າລົ້ມເຫຼວ
     }
   },
+// -------------------------------
+ async updateAddress ({commit}, payload) {
+  commit('SET_ADDRESS_UPDATE_STATUS', 'loading')
+  commit('SET_ADDRESS_UPDATE_ERROR', null)
+  try {
+    if (!payload.employee_id || !payload.village_id) {
+      throw new Error('Employee ID and Village ID are required for update.')
+    }
+    await this.$axios.put('/api/masterdata/update/employee/address', payload);
+    commit('SET_ADDRESS_UPDATE_STATUS', 'success')
+    return true
+  } catch (error) {
+    console.error('Error updating employee address. Full error object:', error)
+  }
+ }
 };
+
+export const getters = {
+  isUpdatingAddress: (state) => state.addressUpdateStatus === "loading"
+}

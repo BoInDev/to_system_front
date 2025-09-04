@@ -1,3 +1,4 @@
+//plugins/axios
 export default function({ $axios }) {
   $axios.onRequest(config => {
     if (process.client) {

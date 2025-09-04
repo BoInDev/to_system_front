@@ -62,6 +62,7 @@
           v-model="dialogAddress"
           :initial-data="form.address"
           @save="saveAddress"
+          :loading="isUpdatingAddress"
         />
 
         <!-- ✅ ເພີ່ມ Success Dialog ເຂົ້າມາບ່ອນນີ້ -->
@@ -76,7 +77,7 @@
 </template>
 
 <script>
-import { mapState,mapMutations } from 'vuex';
+import { mapState,mapMutations,mapActions,mapGetters } from 'vuex';
 import PersonalEditDialog from '~/components/Profile/PersonEditDialog.vue';
 import AddressEditDialog from '~/components/Profile/AddressEditDialog.vue';
 import SuccessDialog from '~/components/Shared/SuccessDialog.vue'; // ✅ Import component ໃໝ່
@@ -111,6 +112,11 @@ export default {
   },
   computed: {
     ...mapState('authUser', ['user']),
+    //
+    ...mapGetters('employees', ['isUpdatingAddress']),
+    //
+    ...mapState('empoyes', ['addressUpdateError']),
+    //
     personalData() {
       // ຂໍ້ມູນທີ່ສົ່ງໄປຫາ Dialog ຍັງຄືເກົ່າ
       const { employee_id, firstName, lastName, gender, phone, position } = this.form;
@@ -128,7 +134,10 @@ export default {
     }
   },
   methods: {
-    ...mapMutations('authUser', ['UPDATE_USER_PROFILE']),
+     ...mapMutations('authUser', ['UPDATE_USER_PROFILE', 'UPDATE_USER_ADDRESS']),
+
+    ...mapActions('employees', ['updateAddress']),
+
     onFileChange(event) {
       const file = event.target.files[0];
       if (file) this.preview = URL.createObjectURL(file);
@@ -150,12 +159,29 @@ export default {
       this.successMessage = 'ອັບເດດຂໍ້ມູນສ່ວນຕົວສຳເລັດແລ້ວ.';
       this.showSuccessDialog = true;
     },
-    saveAddress(updatedAddress) {
-      this.form.address = { ...updatedAddress };
+   async saveAddress(updatedAddress) {
 
-      // ສາມາດເພີ່ມ Success Dialog ສຳລັບທີ່ຢູ່ໄດ້ຄືກັນ
-      this.successMessage = 'ອັບເດດຂໍ້ມູນທີ່ຢູ່ສຳເລັດແລ້ວ.';
-      this.showSuccessDialog = true;
+      const payload ={
+        employee_id: this.form.employee_id,
+        village_id: updatedAddress.village_id,
+      }
+      const success = await this.updateAddress(payload);
+      if (success) {
+        this.form.address.village = updatedAddress.village;
+        this.form.address.district = updatedAddress.district;
+        this.form.address.province = updatedAddress.province;
+
+         this.UPDATE_USER_ADDRESS(updatedAddress);
+
+        //
+        this.successMessage = 'ອັບເດດຂໍ້ມູນທີ່ຢູ່ສຳເລັດແລ້ວ.';
+        this.showSuccessDialog = true;
+      }
+      else {
+        alert(`Error: ${this.addressUpdateError}`);
+        console.log("Update failed:", this.addressUpdateError);
+
+      }
     },
   },
 };
