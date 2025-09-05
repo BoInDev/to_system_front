@@ -2,7 +2,7 @@
   <div class="allDiv">
     <v-container fluid class="container1">
       <v-card class="pa-12">
-        <!-- Header Profile -->
+        <!-- Header Profile --> 
         <v-row align="center" class="mb-6">
           <v-col cols="auto">
             <div style="position: relative; display: inline-block; margin-left: -30px;">
@@ -134,7 +134,7 @@ export default {
     }
   },
   methods: {
-     ...mapMutations('authUser', ['UPDATE_USER_PROFILE', 'UPDATE_USER_ADDRESS']),
+    ...mapMutations('authUser', ['UPDATE_USER_PROFILE', 'UPDATE_USER_ADDRESS']),
 
     ...mapActions('employees', ['updateAddress']),
 
