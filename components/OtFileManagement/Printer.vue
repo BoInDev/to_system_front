@@ -9,9 +9,7 @@
     scrollable
   >
     <div class="print-dialog-container">
-      <!-- ======================================================= -->
-      <!-- ສ່ວນທີ 1: ແຜງຄວບຄຸມການພິມ (ດ້ານຊ້າຍ)           -->
-      <!-- ======================================================= -->
+    
       <div class="print-settings-panel">
         <div class="settings-header">
           <div class="header-text">

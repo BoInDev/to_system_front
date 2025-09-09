@@ -2,7 +2,7 @@
   <div class="allDiv">
     <v-container fluid class="container1">
       <v-card class="pa-12">
-        <!-- Header Profile --> 
+        <!-- Header Profile -->
         <v-row align="center" class="mb-6">
           <v-col cols="auto">
             <div style="position: relative; display: inline-block; margin-left: -30px;">
@@ -131,6 +131,14 @@ export default {
       this.form.position = this.user.role_name || '';
       this.form.phone = this.user.phone || '2012345678';
       this.form.gender = this.user.gender || 'ຊາຍ';
+
+      //
+      this.form.address = {
+        village: this.user.village_name || '',
+        district: this.user.district_name || '',
+        province: this.user.province_name || '',
+        village_id: this.user.village_id || null, 
+      };
     }
   },
   methods: {

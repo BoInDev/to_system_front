@@ -1,4 +1,4 @@
-// FILE: store/address.js
+// store/address.js
 
 export const state = () => ({
   provinces: [],

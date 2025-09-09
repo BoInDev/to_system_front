@@ -1,4 +1,4 @@
-components/PageHeader.vue (ฉบับปรับดีไซน์)
+<!-- components/PageHeader.vue  -->
 <template>
   <div   class="header-controls ">
     <!-- 1. ปรับสไตล์ v-select -->

@@ -1,3 +1,4 @@
+<!-- page/login.vue -->
 <template>
   <v-card class="elevation-4 rounded-xl pa-4" width="548" height="478">
     <v-card-text>
@@ -47,8 +48,10 @@
 
 <script>
 import Logo from '~/components/Logo/LogoLogin.vue'
-import index from './index.vue'
-import { mapActions, mapState } from 'vuex'
+// ไม่จำเป็นต้อง import index จาก './index.vue' ครับ
+// import index from './index.vue'
+import { mapActions } from 'vuex' // mapState ไม่ได้ถูกใช้งานโดยตรงใน template ลบออกได้
+
 export default {
   components: { Logo },
   layout: 'login',
@@ -56,15 +59,11 @@ export default {
     return {
       first_name: '',
       employee_password: '',
-      error: null,
       dialog: false,
-      credentials: '',
       errorMessage: ''
     }
   },
-  computed: {
-    ...mapState('authUser', ['token'])
-  },
+  // computed: { ... } ถ้าไม่ได้ใช้ ก็ลบออกได้
   methods: {
     ...mapActions('authUser', ['login']),
     async handleLogin() {
@@ -73,22 +72,25 @@ export default {
           first_name: this.first_name,
           employee_password: this.employee_password
         })
+
         if (success) {
+          // ถ้าสำเร็จ ให้เก็บ token แล้ว redirect
           localStorage.setItem('auth_token', data.accessToken)
-          this.$router.push('/employee_list')
+          this.$router.push('/employee_list') // หรือไปหน้าหลัก '/' ก็ได้
+        } else {
+          // ถ้าไม่สำเร็จ (เช่น รหัสผิด) ให้แสดงข้อความ error
+          this.errorMessage = message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
           this.dialog = true
         }
-        this.errorMessage = message
-        this.dialog = true
       } catch (error) {
+        // กรณีเกิด Error จากระบบ เช่น network error
         console.error('Login failed:', error)
+        this.errorMessage = 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง'
         this.dialog = true
-      } finally {
-        this.dialog = false
       }
+      // ไม่ต้องมี finally { this.dialog = false } เพราะจะทำให้ dialog ปิดทันที
     },
   },
 }
 </script>
-
 <style scoped></style>

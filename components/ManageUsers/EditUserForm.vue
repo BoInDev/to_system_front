@@ -1,35 +1,40 @@
-<!-- components/ManageUsers/EditUserForm.vue -->
 <template>
-  <v-dialog v-model="dialog" persistent max-width="460px">
-    <v-card class="rounded-xl">
-      <!-- Header -->
-      <v-card-title class="d-flex justify-space-between align-center pt-2 px-4">
-        <span class="text-subtitle-1 font-weight-bold">ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້</span>
+  <div>
+    <v-dialog v-model="dialog" persistent max-width="460px">
+      <v-card class="rounded-xl">
+        <!-- Header -->
+        <v-card-title
+          class="d-flex justify-space-between align-center pt-2 px-4"
+        >
+          <span class="text-subtitle-1 font-weight-bold"
+            >ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້</span
+          >
+          <v-btn icon variant="text" @click="closeDialog">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
 
-        <v-btn icon variant="text" @click="closeDialog">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-card-title>
+        <v-card-text class="pt-0 pb-0">
+          <v-alert v-if="saveError" type="error" dense text class="mb-3">
+            {{ saveError }}
+          </v-alert>
 
-      <v-card-text class="pt-0 pb-0">
-        <v-container fluid class="pa-2">
           <v-form ref="form">
             <v-row dense>
-              <!-- First Name + Last Name -->
+              <!-- First + Last Name -->
               <v-col cols="6">
-                <label>ຊື່</label>
                 <v-text-field
                   v-model="user.firstName"
+                  label="ຊື່"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
                 />
               </v-col>
-
               <v-col cols="6">
-                <label>ນາມສະກຸນ</label>
                 <v-text-field
                   v-model="user.lastName"
+                  label="ນາມສະກຸນ"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
@@ -38,12 +43,10 @@
 
               <!-- Gender -->
               <v-col cols="12">
-                <label>ເພດ</label>
                 <v-radio-group
                   v-model="user.gender"
                   row
                   density="compact"
-                  class="mt-0"
                   hide-details="auto"
                 >
                   <v-radio label="ຍິງ" value="female" />
@@ -51,7 +54,7 @@
                 </v-radio-group>
               </v-col>
 
-              <!-- Province / District / Village -->
+              <!-- Address: Province / District / Village -->
               <v-col cols="4">
                 <v-select
                   v-model="user.provinceId"
@@ -62,6 +65,7 @@
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
+                  @update:modelValue="onProvinceChange"
                 />
               </v-col>
               <v-col cols="4">
@@ -75,6 +79,7 @@
                   variant="outlined"
                   hide-details="auto"
                   :disabled="!user.provinceId"
+                  @update:modelValue="onDistrictChange"
                 />
               </v-col>
               <v-col cols="4">
@@ -93,13 +98,12 @@
 
               <!-- Role -->
               <v-col cols="12">
-                <label>ຕຳແໜ່ງ</label>
                 <v-select
                   v-model="user.roleId"
                   :items="allRoles"
                   item-text="role_name"
                   item-value="role_id"
-                  label="ເລືອກສິດທິ"
+                  label="ຕຳແໜ່ງ"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
@@ -108,9 +112,9 @@
 
               <!-- Phone -->
               <v-col cols="12">
-                <label>ເບີໂທ</label>
                 <v-text-field
                   v-model="user.phone"
+                  label="ເບີໂທ"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
@@ -118,39 +122,44 @@
               </v-col>
             </v-row>
           </v-form>
-        </v-container>
-      </v-card-text>
+        </v-card-text>
 
-      <!-- Buttons -->
-      <v-card-actions class="justify-end pa-2">
-        <v-btn
-          @click="closeDialog"
-          variant="flat"
-          color="grey-lighten-2"
-          class="px-6 rounded-lg"
-          height="40px"
-        >
-          <span class="font-weight-bold text-grey-darken-1">ຍົກເລີກ</span>
-        </v-btn>
-        <v-btn
-          @click="saveUser"
-          color="#0A5182"
-          variant="flat"
-          class="px-6 ml-2 rounded-lg text-white"
-          height="40px"
-        >
-          <span class="font-weight-bold">ບັນທຶກ</span>
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        <!-- Buttons -->
+        <v-card-actions class="justify-end pa-2">
+          <v-btn
+            @click="closeDialog"
+            variant="flat"
+            color="grey-lighten-2"
+            class="px-6 rounded-lg"
+            height="40px"
+          >
+            ຍົກເລີກ
+          </v-btn>
+          <v-btn
+            :loading="updateUserStatus === 'loading'"
+            @click="saveUser"
+            color="#0A5182"
+            variant="flat"
+            class="px-6 ml-2 rounded-lg text-white"
+            height="40px"
+          >
+            ບັນທຶກ
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Success Dialog -->
+    <success-dialog v-model="showSuccessDialog" :message="successMessage" />
+  </div>
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
+import SuccessDialog from "~/components/Shared/SuccessDialog.vue";
 
 export default {
   name: "EditUserForm",
+  components: { SuccessDialog },
   props: {
     value: { type: Boolean, required: true },
     editedUser: { type: Object, default: () => ({}) },
@@ -158,32 +167,39 @@ export default {
   data() {
     return {
       dialog: this.value,
-      user: {
-        firstName: "",
-        lastName: "",
-        gender: "",
-        provinceId: null,
-        districtId: null,
-        villageId: null,
-        roleId: null,
-        phone: "",
-      },
+      user: {},
+      saveError: null,
+      showSuccessDialog: false,
+      successMessage: "",
     };
   },
+  created() {
+    this.$store.dispatch("address/fetchAddresses");
+    this.$store.dispatch("roles/fetchAll");
+  },
   computed: {
-    ...mapGetters({
-      provinces: "address/provinces",
-      districtsByProvinceId: "address/districtsByProvinceId",
-      villagesByDistrictId: "address/villagesByDistrictId",
-      allRoles: "roles/all",
-    }),
+    provinces() {
+      return this.$store.getters["address/provinces"];
+    },
     filteredDistricts() {
-      if (!this.user.provinceId) return [];
-      return this.districtsByProvinceId(this.user.provinceId);
+      return this.user.provinceId
+        ? this.$store.getters["address/districtsByProvinceId"](
+            this.user.provinceId
+          )
+        : [];
     },
     filteredVillages() {
-      if (!this.user.districtId) return [];
-      return this.villagesByDistrictId(this.user.districtId);
+      return this.user.districtId
+        ? this.$store.getters["address/villagesByDistrictId"](
+            this.user.districtId
+          )
+        : [];
+    },
+    allRoles() {
+      return this.$store.getters["roles/all"];
+    },
+    updateUserStatus() {
+      return this.$store.getters["authUser/updateUserStatus"];
     },
   },
   watch: {
@@ -191,86 +207,72 @@ export default {
       this.dialog = val;
     },
     dialog(val) {
-      if (!val) {
-        this.resetForm();
-      }
+      if (!val) this.resetForm();
       this.$emit("input", val);
     },
     editedUser: {
-      async handler(newUser) {
-        // โหลด address ก่อนเสมอ
-        await this.fetchAddresses();
-        // โหลด roles แบบ async (ไม่ block)
-        this.fetchRoles();
-
-        if (newUser && Object.keys(newUser).length > 0) {
-          const userData = { ...newUser };
-
-          const provinceId = userData.provinceId;
-          const districtId = userData.districtId;
-          const villageId = userData.villageId;
-
-          delete userData.provinceId;
-          delete userData.districtId;
-          delete userData.villageId;
-
-          this.user = Object.assign({}, this.user, userData);
-
-          if (provinceId) {
-            this.user.provinceId = provinceId;
-            await this.$nextTick();
-          }
-          if (districtId) {
-            this.user.districtId = districtId;
-            await this.$nextTick();
-          }
-          if (villageId) {
-            this.user.villageId = villageId;
-          }
-        } else {
-          this.resetForm();
-        }
+      handler(newUser) {
+        if (newUser && newUser.employee_id) {
+          this.user = {
+            employee_id: newUser.employee_id,
+            firstName: newUser.first_name || "",
+            lastName: newUser.last_name || "",
+            gender: newUser.gender || "female",
+            provinceId: newUser.province_id || null,
+            districtId: newUser.district_id || null,
+            villageId: newUser.village_id || null,
+            roleId: newUser.role_id || null,
+            phone: newUser.phone_number || "",
+            employee_status_id: newUser.employee_status_id || 1,
+          };
+        } else this.user = this.getEmptyUser();
       },
       immediate: true,
       deep: true,
     },
-    "user.provinceId"(newProvinceId, oldProvinceId) {
-      if (newProvinceId !== oldProvinceId) {
-        this.user.districtId = null;
-        this.user.villageId = null;
-      }
-    },
-    "user.districtId"(newDistrictId, oldDistrictId) {
-      if (newDistrictId !== oldDistrictId) {
-        this.user.villageId = null;
-      }
-    },
   },
   methods: {
-    ...mapActions("roles", { fetchRoles: "fetchAll" }),
-    ...mapActions("address", ["fetchAddresses"]),
-
+    onProvinceChange() {
+      this.user.districtId = null;
+      this.user.villageId = null;
+    },
+    onDistrictChange() {
+      this.user.villageId = null;
+    },
     closeDialog() {
       this.dialog = false;
     },
-    saveUser() {
-      this.$emit("save", { ...this.user });
-      this.closeDialog();
+    async saveUser() {
+      this.saveError = null;
+      const result = await this.$store.dispatch(
+        "authUser/updateUser",
+        this.user
+      );
+      if (result.success) {
+        this.closeDialog();
+        this.successMessage = result.message || "ບັນທຶກສຳເລັດ";
+        this.showSuccessDialog = true;
+        this.$emit("user-updated");
+      } else {
+        this.saveError = result.message;
+      }
     },
     resetForm() {
-      this.user = {
+      this.saveError = null;
+      this.$store.dispatch("authUser/resetUpdateUserStatus");
+      if (this.$refs.form) this.$refs.form.resetValidation();
+    },
+    getEmptyUser() {
+      return {
         firstName: "",
         lastName: "",
-        gender: "",
+        gender: "female",
         provinceId: null,
         districtId: null,
         villageId: null,
         roleId: null,
         phone: "",
       };
-      if (this.$refs.form) {
-        this.$refs.form.resetValidation();
-      }
     },
   },
 };

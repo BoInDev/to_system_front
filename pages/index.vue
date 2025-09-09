@@ -27,7 +27,7 @@
     />
 
     <!-- ----------------------------------------------------------- -->
-    <v-card class="mt-2">
+    <v-card class="mt-8">
       <Table/>
     </v-card>
     <ManageUsersAddUserForm :key="1" ref="Create_Employee" />
