@@ -73,14 +73,14 @@
             <div v-if="day.isCurrentMonth && index % 7 !== 0 && index % 7 !== 6" class="pa-2">
               <div class="assignment-slot mb-2" :class="{ assigned: getAssignmentsForDay(day)[0] }"
                 @click="openEditDialog(day, 0)">
-                <span>{{ getAssignmentsForDay(day)[0] || "ເລືອກ" }}</span>
+                <span>{{ getAssignmentDisplayName(getAssignmentsForDay(day)[0]) || "ເລືອກ" }}</span>
                 <v-icon small>{{
                   getAssignmentsForDay(day)[0] ? "mdi-pencil" : "mdi-menu-down"
                 }}</v-icon>
               </div>
               <div class="assignment-slot" :class="{ assigned: getAssignmentsForDay(day)[1] }"
                 @click="openEditDialog(day, 1)">
-                <span>{{ getAssignmentsForDay(day)[1] || "ເລືອກ" }}</span>
+                <span>{{ getAssignmentDisplayName(getAssignmentsForDay(day)[1]) || "ເລືອກ" }}</span>
                 <v-icon small>{{
                   getAssignmentsForDay(day)[1] ? "mdi-pencil" : "mdi-menu-down"
                 }}</v-icon>
@@ -109,6 +109,7 @@ import AddReportDialog from "~/components/OtManagement/AddReportDialog.vue";
 import AssignmentEditDialog from "~/components/OtManagement/AssignmentEditDialog.vue";
 import ViewReportDialog from "~/components/OtManagement/ViewReportDialog.vue"; // <-- เพิ่มตรงนี้
 import ViewOtTime from "./ViewOtTime.vue";
+import { mapState, mapActions } from "vuex";
 
 export default {
   // Register component
@@ -190,6 +191,7 @@ export default {
     };
   },
   computed: {
+    ...mapState("manage_ot", ["userList"]),
     englishMonthName() {
       const date = new Date(this.currentYear, this.selectedMonth);
       return date.toLocaleString("en-US", { month: "long", year: "numeric" });
@@ -234,6 +236,20 @@ export default {
     },
   },
   methods: {
+    getFirstName(name) {
+      if (!name || typeof name !== 'string') return '';
+      return name.split(/\s+/)[0];
+
+    },
+    getAssignmentDisplayName(assignment) {
+      if (!assignment) return '';
+      if (typeof assignment === 'string') return this.getFirstName(assignment);
+      if (typeof assignment === 'object') {
+        const raw = assignment.name || assignment.full_name || assignment.first_name;
+        return this.getFirstName(raw);
+      }
+      return '';
+    },
     openOtDialog() {
       this.otData = this.computeMonthlyOtRows();
       this.viewOtTimeDialog = true;
@@ -255,10 +271,12 @@ export default {
         const hoursForAssignment = 3;
         const timeLabel = "18:00 - 21:00";
 
-        assignmentsForDay.forEach((employeeName) => {
-          if (!employeeName) return;
-          employeeToHours[employeeName] = (employeeToHours[employeeName] || 0) + hoursForAssignment;
-          employeeToTimeLabel[employeeName] = timeLabel; // same for all rows here
+        assignmentsForDay.forEach((assignment) => {
+          if (!assignment) return;
+          const display = this.getAssignmentDisplayName(assignment);
+          if (!display) return;
+          employeeToHours[display] = (employeeToHours[display] || 0) + hoursForAssignment;
+          employeeToTimeLabel[display] = timeLabel; // same for all rows here
         });
       }
 
@@ -293,7 +311,15 @@ export default {
       if (!this.assignments[key]) {
         this.$set(this.assignments, key, [null, null]);
       }
-      this.$set(this.assignments[key], slotIndex, selectedEmployee);
+      // Accept both string/object payloads; normalize to an object with id/name if available
+      let normalized = selectedEmployee;
+      if (selectedEmployee && typeof selectedEmployee === 'object') {
+        normalized = {
+          id: selectedEmployee.id || selectedEmployee,
+          name: selectedEmployee.name || selectedEmployee.full_name || selectedEmployee.first_name || '',
+        };
+      }
+      this.$set(this.assignments[key], slotIndex, normalized);
     },
     getTaskForDay(day) {
       const key = this.getDayKey(day);
