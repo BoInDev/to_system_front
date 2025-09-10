@@ -63,12 +63,12 @@ export default {
   },
   proxy: {
       "/api/masterdata/": {
-      target: process.env.BASE_URL_MASTERDATA, // ✅ ใช้ค่า env
+      target: process.env.BASE_URL_MASTERDATA,
       pathRewrite: { "^/api/masterdata/": "/" },
       changeOrigin: true,
     },
     "/api/": {
-      target: process.env.BASE_URL_AUTHUSER, // ✅ ใช้ค่า env
+      target: process.env.BASE_URL_AUTHUSER, 
       pathRewrite: { "^/api/": "/" },
       changeOrigin: true,
     },
