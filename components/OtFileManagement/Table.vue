@@ -13,26 +13,39 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(item, index) in paginatedReportData"
-            :key="item.id"
-            :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
-          >
-            <td class="text-center">{{ item.no }}</td>
-            <td class="text-center">{{ item.name }}</td>
-            <td class="text-center">{{ item.position }}</td>
-            <td class="text-center">{{ item.hours }}</td>
-            <td class="text-center">
-              <v-btn icon color="#2196F3" @click="emitPrintEvent(item)">
-                <v-icon>mdi-printer</v-icon>
-              </v-btn>
-            </td>
-          </tr>
+          <!-- ສະແດງແຖວຂໍ້ມູນ ຖ້າຫາກມີຂໍ້ມູນ -->
+          <template v-if="paginatedReportData.length > 0">
+            <tr
+              v-for="(item, index) in paginatedReportData"
+              :key="item.id"
+              :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
+            >
+              <td class="text-center">{{ item.no }}</td>
+              <td class="text-left">{{ item.name }}</td>
+              <td class="text-center">{{ item.position }}</td>
+              <td class="text-center">{{ item.hours }} ຊົ່ວໂມງ</td>
+              <td class="text-center">
+                <v-btn icon color="#2196F3" @click="emitPrintEvent(item)">
+                  <v-icon>mdi-printer</v-icon>
+                </v-btn>
+              </td>
+            </tr>
+          </template>
+          <!-- ສະແດງຂໍ້ຄວາມ "ບໍ່ມີຂໍ້ມູນ" ຖ້າ array ວ່າງ -->
+          <template v-else>
+            <tr>
+              <td colspan="5" class="text-center py-8 grey--text">
+                <v-icon large color="grey lighten-1">mdi-inbox-arrow-down-outline</v-icon>
+                <div class="mt-2">ບໍ່ມີຂໍ້ມູນລາຍງານສຳລັບເດືອນນີ້</div>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </template>
     </v-simple-table>
 
-    <div class="pagination-wrapper">
+    <!-- ສະແດງ Pagination ສະເພາະເມື່ອມີຂໍ້ມູນຫຼາຍກວ່າ 1 ໜ້າ -->
+    <div v-if="totalPages > 1" class="pagination-wrapper">
       <v-pagination
         v-model="page"
         :length="totalPages"
@@ -45,89 +58,43 @@
 
 <script>
 export default {
+  // 1. ເພີ່ມ props ເພື່ອຮັບຂໍ້ມູນຈາກ Parent Component
+  props: {
+    reportData: {
+      type: Array,
+      required: true,
+      default: () => [] // ໃຫ້ default ເປັນ array ວ່າງ
+    }
+  },
   data() {
     return {
       page: 1,
       itemsPerPage: 8,
-      reportData: [
-        {
-          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 2, no: 2, name: 'tukky', position: 'backend', hours: 3, department: 'ພັດທະນາລະບົບ',
-          ot_records: [
-            { date: 'ພຸດ', time_range: '18:30 - 21:30', hours: 3, full_date: '03/07/2025' }
-          ]
-        },
-        {
-          id: 3, no: 3, name: 'somboun', position: 'frontend', hours: 5, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ສຸກ', time_range: '18:00 - 21:00', hours: 3, full_date: '05/07/2025' },
-            { date: 'ເສົາ', time_range: '09:00 - 11:00', hours: 2, full_date: '06/07/2025' }
-          ]
-        },
-        {
-          id: 4, no: 4, name: 'vilay', position: 'backend', hours: 2, department: 'ພັດທະນາລະບົບ',
-          ot_records: []
-        },
-        {
-          id: 5, no: 5, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 6, no: 6, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 7, no: 7, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 8, no: 8, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 9, no: 9, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 10, no: 10, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-
-      ]
+      // 2. ລົບ reportData ທີ່ເປັນ hardcode ອອກຈາກ data()
     }
   },
   computed: {
     totalPages() {
+      // 3. ປ່ຽນມາໃຊ້ this.reportData ຈາກ props
       return Math.ceil(this.reportData.length / this.itemsPerPage)
     },
     paginatedReportData() {
       const start = (this.page - 1) * this.itemsPerPage
       const end = start + this.itemsPerPage
-      return this.reportData.slice(start, end)
+      // 4. ໃຊ້ this.reportData ຈາກ props ໃນການ slice
+      const slicedData = this.reportData.slice(start, end)
+
+      // 5. ສ້າງລຳດັບ (no) ແບບ dynamic ໂດຍອີງຕາມໜ້າປັດຈຸບັນ
+      return slicedData.map((item, index) => ({
+        ...item,
+        no: start + index + 1
+      }))
+    }
+  },
+  // 6. ເພີ່ມ watch ເພື່ອ reset page ກັບไปໜ້າ 1 ທຸກຄັ້ງທີ່ຂໍ້ມູນຫຼັກປ່ຽນ
+  watch: {
+    reportData() {
+      this.page = 1;
     }
   },
   methods: {
@@ -150,37 +117,7 @@ export default {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  max-height: 70vh;
-}
-
-.v-data-table {
-  overflow: visible !important;
-}
-
-@media (max-width: 600px) {
-  .table-container {
-    max-height: calc(100vh - 200px);
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-@media (max-width: 600px) {
-  .table-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  ::v-deep .v-data-table {
-    min-width: 600px;
-  }
-
-  ::v-deep thead th:last-child,
-  ::v-deep tbody td:last-child {
-    position: sticky;
-    right: 0;
-    background-color: inherit;
-    z-index: 1;
-  }
+  max-height: 70vh; /* ປັບຄວາມສູງຕາມຄວາມເໝາະສົມ */
 }
 
 /* ສີພື້ນແຖວ */
@@ -200,6 +137,7 @@ export default {
 .header-text {
   color: #333 !important;
   font-size: 1rem !important;
+  font-weight: 600;
 }
 
 /* ຈັດຂໍ້ຄວາມຊິດຊ້າຍ */
@@ -210,7 +148,8 @@ export default {
 
 /* ຕຳແໜ່ງ Pagination */
 .pagination-wrapper {
-  position: static;
+  position: sticky; /* Make it sticky */
+  bottom: 0; /* Stick to the bottom of the container */
   width: 100%;
   display: flex;
   justify-content: center;
@@ -218,6 +157,7 @@ export default {
   padding: 16px 0;
   background-color: #fff;
   border-top: 1px solid #EAEAEA;
+  z-index: 2; /* Ensure it's above table rows */
 }
 
 /* Custom styles for pagination */
@@ -238,6 +178,7 @@ export default {
 ::v-deep .v-pagination__item--active {
   background-color: #0A5182 !important;
   border-color: #0A5182;
+  color: #fff !important;
 }
 
 ::v-deep .v-pagination__navigation {
@@ -245,16 +186,5 @@ export default {
   border: 1px solid #E0E0E0;
   background-color: #fff !important;
   margin: 0 4px;
-}
-
-@media (max-width: 600px) {
-  ::v-deep .v-pagination__item,
-  ::v-deep .v-pagination__navigation {
-    margin: 0 2px;
-  }
-
-  .pagination-wrapper {
-    padding: 12px 0;
-  }
 }
 </style>

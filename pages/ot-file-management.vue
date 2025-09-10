@@ -3,23 +3,23 @@
   <v-app style="background-color: #f7f8fc;">
     <v-container fluid class="mt-16">
       <div class="page-content-container">
-        <!-- 1. แก้ไข: ให้ปุ่ม Print Preview เรียก method 'handlePrintAll' -->
         <PageHeader
           :months="laoMonths"
           v-model="selectedMonth"
           @print-preview-clicked="handlePrintAll"
+          item-text="text"
+          item-value="value"
         />
 
-        <!-- 2. แก้ไข: ดักฟัง event และเรียก method 'handlePrintSingle' ที่ชัดเจน -->
-        <!--    และส่งข้อมูล reportData ทั้งหมดลงไปให้ Table ผ่าน prop -->
+        <!-- 3. ປ່ຽນໄປໃຊ້ 'filteredReportData' ທີ່ເປັນ computed property -->
+        <!-- ຕອນນີ້ Table ຈະອັບເດດອັດຕະໂນມັດເມື່ອເດືອນປ່ຽນ -->
         <Table
           class="mt-5"
-          :report-data="reportData"
+          :report-data="filteredReportData"
           @print-item="handlePrintSingle"
         />
       </div>
 
-      <!-- 3. แก้ไข: เปลี่ยนชื่อ prop เป็น ':items-to-print' และส่งข้อมูล 'itemsToPrint' -->
       <Printer
         v-model="isPrintDialogVisible"
         :items-to-print="itemsToPrint"
@@ -29,9 +29,8 @@
 </template>
 
 <script>
-// หมายเหตุ: ตรวจสอบ Path ของ Component ให้ถูกต้องตามโปรเจกต์ของคุณ
 import PageHeader from '~/components/OtFileManagement/CalendarHeader.vue'
-import Printer from '~/components/OtFileManagement/Printer.vue' // หรือ PrintDialog.vue ตามชื่อไฟล์ของคุณ
+import Printer from '~/components/OtFileManagement/Printer.vue'
 import Table from '~/components/OtFileManagement/Table.vue'
 
 export default {
@@ -43,68 +42,96 @@ export default {
   data() {
     return {
       isPrintDialogVisible: false,
-      selectedMonth: 'ສິງຫາ',
+
+      // 1. ປ່ຽນ selectedMonth ໃຫ້ເກັບເປັນໂຕເລກ (value) ເພື່ອໃຫ້ຈັດການງ່າຍ
+      // ຄ່າເລີ່ມຕົ້ນຄືເດືອນ 8 (ສິງຫາ)
+      selectedMonth: 8,
+
+      // ປ່ຽນ laoMonths ໃຫ້ເປັນ Array of Objects ເພື່ອໃຫ້ v-select ເຮັດວຽກໄດ້ດີ
       laoMonths: [
-        'ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ',
-        'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'
+        { text: 'ມັງກອນ', value: 1 },
+        { text: 'ກຸມພາ', value: 2 },
+        { text: 'ມີນາ', value: 3 },
+        { text: 'ເມສາ', value: 4 },
+        { text: 'ພຶດສະພາ', value: 5 },
+        { text: 'ມິຖຸນາ', value: 6 },
+        { text: 'ກໍລະກົດ', value: 7 },
+        { text: 'ສິງຫາ', value: 8 },
+        { text: 'ກັນຍາ', value: 9 },
+        { text: 'ຕຸລາ', value: 10 },
+        { text: 'ພະຈິກ', value: 11 },
+        { text: 'ທັນວາ', value: 12 },
       ],
 
-      // 4. ย้ายข้อมูลทั้งหมดมาเป็นศูนย์กลางที่หน้านี้
-      reportData: [
-        {
-          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-        {
-          id: 2, no: 2, name: 'tukky', position: 'backend', hours: 3, department: 'ພັດທະນາລະບົບ',
-          ot_records: [
-            { date: 'ພຸດ', time_range: '18:30 - 21:30', hours: 3, full_date: '03/07/2025' }
-          ]
-        },
-        {
-          id: 3, no: 3, name: 'somboun', position: 'frontend', hours: 5, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ສຸກ', time_range: '18:00 - 21:00', hours: 3, full_date: '05/07/2025' },
-            { date: 'ເສົາ', time_range: '09:00 - 11:00', hours: 2, full_date: '06/07/2025' }
-          ]
-        },
-         {
-          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        }, {
-          id: 1, no: 1, name: 'phet', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
-          ot_records: [
-            { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
-            { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
-          ]
-        },
-      ],
+      // 2. ປັບໂຄງສ້າງຂໍ້ມູນໃໝ່: ໃຊ້ Object ໂດຍມີ Key ເປັນເລກເດືອນ
+      allReportsByMonth: {
+        // ຂໍ້ມູນເດືອນ 7 (ກໍລະກົດ)
+        7: [
+          {
+            id: 1, name: 'ທ້າວ ເພັດສະໝອນ', position: 'frontend', hours: 3, department: 'ພັດທະນາເວັບ',
+            ot_records: [
+              { date: 'ຈັນ', time_range: '18:00 - 19:00', hours: 1, full_date: '01/07/2025' },
+              { date: 'ອັງຄານ', time_range: '18:00 - 20:00', hours: 2, full_date: '02/07/2025' }
+            ]
+          },
+          {
+            id: 2, name: 'ນາງ ຕຸກກี้', position: 'backend', hours: 3, department: 'ພັດທະນາລະບົບ',
+            ot_records: [
+              { date: 'ພຸດ', time_range: '18:30 - 21:30', hours: 3, full_date: '03/07/2025' }
+            ]
+          },
+        ],
+        // ຂໍ້ມູນເດືອນ 8 (ສິງຫາ)
+        8: [
+          {
+            id: 3, name: 'ທ້າວ ສົມບູນ', position: 'frontend', hours: 5, department: 'ພັດທະນາເວັບ',
+            ot_records: [
+              { date: 'ສຸກ', time_range: '18:00 - 21:00', hours: 3, full_date: '05/08/2025' },
+              { date: 'ເສົາ', time_range: '09:00 - 11:00', hours: 2, full_date: '06/08/2025' }
+            ]
+          },
+           {
+            id: 4, name: 'ທ້າວ ບຸນມີ', position: 'designer', hours: 8, department: 'ອອກແບບ',
+            ot_records: [
+              { date: 'ຈັນ', time_range: '18:00 - 22:00', hours: 4, full_date: '11/08/2025' },
+              { date: 'ອັງຄານ', time_range: '18:00 - 22:00', hours: 4, full_date: '12/08/2025' }
+            ]
+          },
+        ],
+        // ເດືອນ 9 (ກັນຍາ) ມີແຕ່ຄົນດຽວ
+         9: [
+          {
+            id: 5, name: 'ນາງ ມາລາ', position: 'tester', hours: 10, department: 'QA',
+            ot_records: []
+          },
+        ]
+        // ເດືອນອື່ນໆທີ່ບໍ່ມີຂໍ້ມູນ ຈະສະແດງເປັນຕາຕະລາງວ່າງ
+      },
 
-      // 5. ใช้ data ตัวนี้ตัวเดียวในการส่งข้อมูลไปพิมพ์ (เป็น Array เสมอ)
+      // ຂໍ້ມູນທີ່ຈະສົ່ງໄປພິມ (ບໍ່ປ່ຽນແປງ)
       itemsToPrint: [],
     }
   },
+  computed: {
+    // 4. ສ້າງ Computed Property ເພື່ອກອງຂໍ້ມູນສະແດງໃນຕາຕະລາງ
+    filteredReportData() {
+      // ດຶງຂໍ້ມູນຈາກ allReportsByMonth ໂດຍໃຊ້ selectedMonth ເປັນ key
+      // ຖ້າເດືອນທີ່ເລືອກບໍ່ມີຂໍ້ມູນ, ໃຫ້ return ເປັນ array ວ່າງ [] ເພື່ອປ້ອງກັນ error
+      return this.allReportsByMonth[this.selectedMonth] || [];
+    }
+  },
   methods: {
-    // 6. จัดระเบียบ Method ให้เหลือแค่ 2 ตัวหลัก
-    // Method สำหรับพิมพ์คนเดียว (ถูกเรียกจาก Table)
     handlePrintSingle(item) {
       console.log('Printing single item:', item);
-      // นำข้อมูลคนที่ถูกเลือก ใส่ใน Array แล้วส่งไป
       this.itemsToPrint = [item];
       this.isPrintDialogVisible = true;
     },
 
-    // Method สำหรับพิมพ์ทั้งหมด (ถูกเรียกจาก PageHeader)
+    // 5. ອັບເດດ handlePrintAll ໃຫ້ພິມສະເພາະຂໍ້ມູນທີ່ກອງແລ້ວ
     handlePrintAll() {
-      console.log('Printing all items:', this.reportData);
-      // นำข้อมูลทั้งหมดใน reportData ส่งไป
-      this.itemsToPrint = this.reportData;
+      // ໃຊ້ຂໍ້ມູນຈາກ computed property ທີ່ຖືກກອງແລ້ວ
+      console.log(`Printing all ${this.filteredReportData.length} items for month ${this.selectedMonth}:`, this.filteredReportData);
+      this.itemsToPrint = this.filteredReportData;
       this.isPrintDialogVisible = true;
     }
   },
@@ -116,5 +143,9 @@ export default {
   font-size: 2rem;
   font-weight: 500;
   color: #333;
+}
+.page-content-container {
+  /* You can add specific styling for the main content area here */
+  padding: 1rem;
 }
 </style>
