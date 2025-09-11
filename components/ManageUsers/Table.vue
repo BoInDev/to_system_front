@@ -41,7 +41,13 @@
                 <v-btn icon color="#0777C2" @click="openEditDialog(item)">
                   <v-icon>mdi-pencil-outline</v-icon>
                 </v-btn>
-                <v-btn icon color="#CE2122" @click="openDeleteDialog(item)">
+
+
+                <v-btn v-if="item?.employee_id === user?.employee_id" icon color="grey">
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+
+                <v-btn v-else icon color="#CE2122" @click="openDeleteDialog(item)">
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
                 <v-btn icon color="#6A6A6A" @click="openRefreshDialog(item)">
@@ -108,6 +114,7 @@ export default {
   components: { EditUserForm, RefreshPasswordForm, SuccessDialog },
   data() {
     return {
+      user: null,
       desserts: [],
       page: 1,
       itemsPerPage: 8,
@@ -132,6 +139,14 @@ export default {
         : []
     } catch {
       this.desserts = []
+    }
+  },
+mounted() {
+    if (process.client) {
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        this.user = JSON.parse(userData)
+      }
     }
   },
   computed: {

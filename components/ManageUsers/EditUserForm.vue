@@ -44,17 +44,17 @@
               <!-- Gender -->
               <v-col cols="12">
                 <v-radio-group
-                  v-model="user.gender"
+                  v-model="user.gender_id"
                   row
                   density="compact"
                   hide-details="auto"
                 >
-                  <v-radio label="ຍິງ" value="female" />
-                  <v-radio label="ຊາຍ" value="male" />
+                  <v-radio label="ຍິງ" :value="1" />
+                  <v-radio label="ຊາຍ" :value="2" />
                 </v-radio-group>
               </v-col>
 
-              <!-- Address: Province / District / Village -->
+              <!-- Address, Role, Phone -->
               <v-col cols="4">
                 <v-select
                   v-model="user.provinceId"
@@ -95,8 +95,6 @@
                   :disabled="!user.districtId"
                 />
               </v-col>
-
-              <!-- Role -->
               <v-col cols="12">
                 <v-select
                   v-model="user.roleId"
@@ -109,8 +107,6 @@
                   hide-details="auto"
                 />
               </v-col>
-
-              <!-- Phone -->
               <v-col cols="12">
                 <v-text-field
                   v-model="user.phone"
@@ -148,8 +144,6 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
-    <!-- Success Dialog -->
     <success-dialog v-model="showSuccessDialog" :message="successMessage" />
   </div>
 </template>
@@ -167,7 +161,7 @@ export default {
   data() {
     return {
       dialog: this.value,
-      user: {},
+      user: this.getEmptyUser(), // เริ่มต้นด้วย user ที่ว่างเปล่า
       saveError: null,
       showSuccessDialog: false,
       successMessage: "",
@@ -207,31 +201,39 @@ export default {
       this.dialog = val;
     },
     dialog(val) {
-      if (!val) this.resetForm();
+      if (val) {
+        // เมื่อ dialog เปิด (val === true)
+        // ใช้ $nextTick เพื่อรอให้ DOM และข้อมูล computed พร้อม
+        this.$nextTick(() => {
+          this.populateForm();
+        });
+      } else {
+        // เมื่อ dialog ปิด (val === false)
+        this.resetForm(); // เรียกใช้ resetForm ที่นี่
+      }
       this.$emit("input", val);
-    },
-    editedUser: {
-      handler(newUser) {
-        if (newUser && newUser.employee_id) {
-          this.user = {
-            employee_id: newUser.employee_id,
-            firstName: newUser.first_name || "",
-            lastName: newUser.last_name || "",
-            gender: newUser.gender || "female",
-            provinceId: newUser.province_id || null,
-            districtId: newUser.district_id || null,
-            villageId: newUser.village_id || null,
-            roleId: newUser.role_id || null,
-            phone: newUser.phone_number || "",
-            employee_status_id: newUser.employee_status_id || 1,
-          };
-        } else this.user = this.getEmptyUser();
-      },
-      immediate: true,
-      deep: true,
     },
   },
   methods: {
+    populateForm() {
+      const newUser = this.editedUser;
+      if (newUser && newUser.employee_id) {
+        this.user = {
+          employee_id: newUser.employee_id,
+          firstName: newUser.first_name || "",
+          lastName: newUser.last_name || "",
+          gender_id: newUser.gender_id ? Number(newUser.gender_id) : 1,
+          provinceId: newUser.province_id ? Number(newUser.province_id) : null,
+          districtId: newUser.district_id ? Number(newUser.district_id) : null,
+          villageId: newUser.village_id ? Number(newUser.village_id) : null,
+          roleId: newUser.role_id ? Number(newUser.role_id) : null,
+          phone: newUser.phone_number || "",
+          employee_status_id: newUser.employee_status_id ? Number(newUser.employee_status_id) : 1,
+        };
+      } else {
+        this.user = this.getEmptyUser();
+      }
+    },
     onProvinceChange() {
       this.user.districtId = null;
       this.user.villageId = null;
@@ -261,17 +263,24 @@ export default {
       this.saveError = null;
       this.$store.dispatch("authUser/resetUpdateUserStatus");
       if (this.$refs.form) this.$refs.form.resetValidation();
+
+      // --- จุดที่แก้ไข ---
+      // เพิ่มบรรทัดนี้เพื่อล้างข้อมูลผู้ใช้เก่าออกไป
+      this.user = this.getEmptyUser();
+      // --------------------
+
     },
     getEmptyUser() {
       return {
         firstName: "",
         lastName: "",
-        gender: "female",
+        gender_id: 1,
         provinceId: null,
         districtId: null,
         villageId: null,
         roleId: null,
         phone: "",
+        employee_status_id: 1,
       };
     },
   },
