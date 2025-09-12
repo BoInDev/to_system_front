@@ -6,7 +6,6 @@
         <Search @search="Search" />
       </v-col>
       <v-spacer></v-spacer>
-
       <v-col cols="auto">
         <v-btn
           color="#0A5182"

@@ -5,11 +5,16 @@
         <!-- Header Profile -->
         <v-row align="center" class="mb-6">
           <v-col cols="auto">
+            <!-- ✅ ປັບປຸງສ່ວນສະແດງຮູບໃຫ້ມີ Loading Overlay -->
             <div style="position: relative; display: inline-block; margin-left: -30px;">
               <v-avatar size="150" color="#f0f0f0" style="border-radius: 50%; position: relative; overflow: hidden; cursor: pointer;" @click="$refs.fileInput.click()">
-                <img v-if="preview" :src="preview" style="object-fit: cover; width: 90%; height: 90%" />
+                <img v-if="profileImageSrc" :src="profileImageSrc" style="object-fit: cover; width: 100%; height: 100%" />
                 <v-icon v-else size="170" color="#363636" style="line-height: 150px">mdi-account-circle</v-icon>
                 <input ref="fileInput" type="file" accept="image/*" class="d-none" @change="onFileChange" />
+                 <!-- Loading Overlay -->
+                <v-overlay :value="isUploadingImage" absolute color="#f0f0f0" opacity="0.7">
+                  <v-progress-circular indeterminate color="#0A5182" size="64"></v-progress-circular>
+                </v-overlay>
               </v-avatar>
               <v-btn large icon color="#0A5182" class="position-absolute" style="bottom: 5px; left: 100px; background-color: #0a5182; color: white; border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);" @click="$refs.fileInput.click()">
                 <v-icon color="white">mdi-pencil-outline</v-icon>
@@ -65,7 +70,6 @@
           :loading="isUpdatingAddress"
         />
 
-        <!-- ✅ ເພີ່ມ Success Dialog ເຂົ້າມາບ່ອນນີ້ -->
         <SuccessDialog
           v-model="showSuccessDialog"
           :message="successMessage"
@@ -80,21 +84,22 @@
 import { mapState,mapMutations,mapActions,mapGetters } from 'vuex';
 import PersonalEditDialog from '~/components/Profile/PersonEditDialog.vue';
 import AddressEditDialog from '~/components/Profile/AddressEditDialog.vue';
-import SuccessDialog from '~/components/Shared/SuccessDialog.vue'; // ✅ Import component ໃໝ່
+import SuccessDialog from '~/components/Shared/SuccessDialog.vue';
 
 export default {
   components: {
     PersonalEditDialog,
     AddressEditDialog,
-    SuccessDialog, // ✅ ລົງທະບຽນ component
+    SuccessDialog,
   },
   data() {
     return {
-      preview: null,
+      preview: null, // ສຳລັບສະແດງຮູບທີ່ເລືອກທັນທີ
+      isUploadingImage: false, // ✅ State ສຳລັບ loading indicator
       dialogPersonal: false,
       dialogAddress: false,
-      showSuccessDialog: false, // ✅ data ສຳລັບຄວບຄຸມການສະແດງຜົນ
-      successMessage: '', // ✅ data ສຳລັບຂໍ້ຄວາມ
+      showSuccessDialog: false,
+      successMessage: '',
       form: {
         employee_id: null,
         firstName: '',
@@ -112,15 +117,18 @@ export default {
   },
   computed: {
     ...mapState('authUser', ['user']),
-    //
     ...mapGetters('employees', ['isUpdatingAddress']),
-    //
     ...mapState('empoyes', ['addressUpdateError']),
-    //
+
     personalData() {
-      // ຂໍ້ມູນທີ່ສົ່ງໄປຫາ Dialog ຍັງຄືເກົ່າ
       const { employee_id, firstName, lastName, gender, phone, position } = this.form;
       return { employee_id, firstName, lastName, gender, phone, position };
+    },
+
+    // ✅ Computed property ສຳລັບສະແດງຜົນຮູບພາບ
+    profileImageSrc() {
+      // ໃຫ້ສະແດງຮູບທີ່ເລືອກໃໝ່ (preview) ກ່ອນ, ຖ້າບໍ່ມີແມ່ນໃຫ້ເອົາຮູບຈາກ store
+      return this.preview || (this.user && this.user.profile_image_url) || null;
     }
   },
   mounted() {
@@ -132,26 +140,56 @@ export default {
       this.form.phone = this.user.phone || '2012345678';
       this.form.gender = this.user.gender || 'ຊາຍ';
 
-      //
       this.form.address = {
         village: this.user.village_name || '',
         district: this.user.district_name || '',
         province: this.user.province_name || '',
-        village_id: this.user.village_id || null, 
+        village_id: this.user.village_id || null,
       };
     }
   },
   methods: {
     ...mapMutations('authUser', ['UPDATE_USER_PROFILE', 'UPDATE_USER_ADDRESS']),
-
     ...mapActions('employees', ['updateAddress']),
+    ...mapActions('authUser', ['uploadProfileImage']), // ✅ Map action ໃໝ່ເຂົ້າມາ
 
-    onFileChange(event) {
+    // ✅ ອັບເດດ method onFileChange ໃຫ້ເຮັດວຽກກັບ API
+    async onFileChange(event) {
       const file = event.target.files[0];
-      if (file) this.preview = URL.createObjectURL(file);
+      if (!file) return;
+
+      // 1. ສ້າງ URL ຊົ່ວຄາວເພື່ອສະແດງຜົນໃນ UI ທັນທີ
+      this.preview = URL.createObjectURL(file);
+
+      // 2. ສະແດງ loading indicator
+      this.isUploadingImage = true;
+
+      try {
+        // 3. ເອີ້ນໃຊ້ action ເພື່ອອັບໂຫລດໄຟລ໌
+        const success = await this.uploadProfileImage(file);
+
+        if (success) {
+          // 4. ຖ້າສຳເລັດ, ສະແດງ dialog ຢືນຢັນ
+          this.successMessage = 'ອັບເດດຮູບໂປຣໄຟລ໌ສຳເລັດແລ້ວ.';
+          this.showSuccessDialog = true;
+        } else {
+          // 5. ຖ້າລົ້ມເຫຼວ, ແຈ້ງເຕືອນ (ສາມາດປັບປຸງເປັນ dialog ແຈ້ງເຕືອນໄດ້)
+          alert('ເກີດຂໍ້ຜິດພາດໃນການອັບໂຫລດຮູບ.');
+          this.preview = null; // ລຶບ preview ອອກຖ້າອັບໂຫລດບໍ່ສຳເລັດ
+        }
+      } catch (error) {
+        console.error('Error uploading profile image:', error);
+        alert('ເກີດຂໍ້ຜິດພາດໃນການອັບໂຫລດຮູບ.');
+        this.preview = null;
+      } finally {
+        // 6. ເຊື່ອງ loading indicator
+        this.isUploadingImage = false;
+        // ລ້າງຄ່າໃນ file input ເພື່ອໃຫ້ສາມາດເລືອກໄຟລ໌ເກົ່າຊ້ຳໄດ້
+        this.$refs.fileInput.value = '';
+      }
     },
+
     savePersonal(updatedData) {
-      // 1. ອັບເດດຂໍ້ມູນໃນຫນ້າ UI
       Object.assign(this.form, updatedData);
 
       const profilePayload = {
@@ -163,12 +201,10 @@ export default {
       }
 
       this.UPDATE_USER_PROFILE(profilePayload);
-      // 2. ກະກຽມ ແລະ ສະແດງ Success Dialog
       this.successMessage = 'ອັບເດດຂໍ້ມູນສ່ວນຕົວສຳເລັດແລ້ວ.';
       this.showSuccessDialog = true;
     },
    async saveAddress(updatedAddress) {
-
       const payload ={
         employee_id: this.form.employee_id,
         village_id: updatedAddress.village_id,
@@ -180,15 +216,12 @@ export default {
         this.form.address.province = updatedAddress.province;
 
          this.UPDATE_USER_ADDRESS(updatedAddress);
-
-        //
         this.successMessage = 'ອັບເດດຂໍ້ມູນທີ່ຢູ່ສຳເລັດແລ້ວ.';
         this.showSuccessDialog = true;
       }
       else {
         alert(`Error: ${this.addressUpdateError}`);
         console.log("Update failed:", this.addressUpdateError);
-
       }
     },
   },
@@ -196,7 +229,6 @@ export default {
 </script>
 
 <style scoped>
-/* style ບໍ່ມີການປ່ຽນແປງ */
 .position-relative { position: relative; }
 .position-absolute { position: absolute; }
 .text-grey { color: #6b7280; }

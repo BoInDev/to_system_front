@@ -1,4 +1,3 @@
-<!-- componenets/Table/index.vue -->
 <template>
   <div class="table-container">
     <v-simple-table class="table-responsive">
@@ -21,7 +20,8 @@
             <td class="text-center">{{ item.name }}</td>
             <td class="text-center">{{ item.position }}</td>
             <td class="text-center">
-              <v-btn icon color="#0777C2">
+              <!-- ເພີ່ມ @click event ເພື່ອເປີດຟອມແກ້ໄຂ -->
+              <v-btn icon color="#0777C2" @click="openEditDialog(item)">
                 <v-icon>mdi-pencil-outline</v-icon>
               </v-btn>
               <v-btn icon color="#CE2122" @click="openDeleteDialog(item)">
@@ -48,9 +48,9 @@
 
     <!-- Dialog ຢືນຢັນການລຶບ -->
     <v-dialog v-model="dialogDelete" max-width="478px" persistent>
-      <v-card class="pa-4 text-center">
+      <!-- ... (ໂຄດ Dialog ລຶບຂໍ້ມູນຄືເກົ່າ) ... -->
+       <v-card class="pa-4 text-center">
         <v-card-text class="d-flex flex-column align-center pa-0 pt-6 mb-10">
-          <!-- ໄອຄອນເຕືອນ -->
           <div
             class="d-flex justify-center align-center mb-10"
             style="width: 100px; height: 100px; border-radius: 50%; border: 2px solid #F8BB86;"
@@ -84,17 +84,36 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- ເພີ່ມຟອມແກ້ໄຂຂໍ້ມູນເຂົ້າມາ -->
+    <edit-user-form
+      v-model="dialogEdit"
+      :user="selectedUser"
+      @save="handleSave"
+    />
   </div>
 </template>
 
 <script>
+// 1. Import EditUserForm component
+import EditUserForm from '~/components/Employee/EditUserForm.vue'
+
 export default {
+  // ປະກາດ component ທີ່ຈະໃຊ້
+  components: {
+    EditUserForm
+  },
   data() {
     return {
       page: 1,
-      itemsPerPage: 8, // จำนวนรายการต่อหน้า
+      itemsPerPage: 8,
       dialogDelete: false,
       itemToDelete: null,
+
+      // 2. ເພີ່ມ data properties ໃໝ່
+      dialogEdit: false, // ຄວບຄຸມການສະແດງຟອມແກ້ໄຂ
+      selectedUser: null, // ເກັບຂໍ້ມູນຜູ້ໃຊ້ທີ່ຖືກເລືອກ
+
       desserts: [
         { id: 1, name: 'ຈອນ ສັນ', position: 'Frontend' },
         { id: 2, name: 'ຕຸກກີ້', position: 'Backend' },
@@ -112,11 +131,9 @@ export default {
     }
   },
   computed: {
-    // คำนวณจำนวนหน้าทั้งหมด
     totalPages() {
       return Math.ceil(this.desserts.length / this.itemsPerPage)
     },
-    // คำนวณรายการที่จะแสดงในหน้าปัจจุบัน
     paginatedDesserts() {
       const start = (this.page - 1) * this.itemsPerPage
       const end = start + this.itemsPerPage
@@ -124,19 +141,32 @@ export default {
     }
   },
   methods: {
-    // ເປີດ Dialog ແລະ ເກັບຂໍ້ມູນທີ່ຈະລຶບ
+    // 3. ສ້າງ method ສຳລັບການແກ້ໄຂ
+    openEditDialog(item) {
+      this.selectedUser = { ...item } // ສ້າງ copy ຂອງ object ເພື່ອບໍ່ໃຫ້ແກ້ໄຂຂໍ້ມູນເດີມໂດຍກົງ
+      this.dialogEdit = true
+    },
+    // 6. ສ້າງ method ສຳລັບການບັນທຶກ
+    handleSave(updatedUser) {
+      const index = this.desserts.findIndex(user => user.id === updatedUser.id)
+      if (index !== -1) {
+        // ໃຊ້ $set ເພື່ອໃຫ້ Vue ສາມາດກວດຈັບການປ່ຽນແປງໃນ array ໄດ້
+        this.$set(this.desserts, index, updatedUser)
+      }
+      this.dialogEdit = false // ປິດ Dialog ຫຼັງຈາກບັນທຶກ
+    },
+
+    // --- Methods ເດີມສຳລັບການລຶບ ---
     openDeleteDialog(item) {
       this.itemToDelete = item
       this.dialogDelete = true
     },
-    // ປິດ Dialog
     closeDeleteDialog() {
       this.dialogDelete = false
       this.$nextTick(() => {
         this.itemToDelete = null
       })
     },
-    // ຢືນຢັນການລຶບ
     deleteItemConfirm() {
       const index = this.desserts.findIndex(d => d.id === this.itemToDelete.id)
       if (index > -1) {

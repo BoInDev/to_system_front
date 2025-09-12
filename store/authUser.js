@@ -51,6 +51,18 @@ export const mutations = {
       }
     }
   },
+
+
+  UPDATE_USER_IMAGE(state, imageUrl) {
+    if (state.user) {
+      const updatedUser = { ...state.user, profile_image_url: imageUrl };
+      state.user = updatedUser;
+      if (process.client) {
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      }
+    }
+  },
+
   clearAuth(state) {
     state.token = null;
     state.user = null;
@@ -60,6 +72,7 @@ export const mutations = {
     }
   },
 
+  // --- CRUD User Status Mutations ---
   ADD_USER_PENDING(state) {
     state.addUserStatus = 'loading';
     state.addUserError = null;
@@ -75,7 +88,6 @@ export const mutations = {
     state.addUserStatus = 'idle';
     state.addUserError = null;
   },
-
   UPDATE_USER_PENDING(state) {
     state.updateUserStatus = 'loading';
     state.updateUserError = null;
@@ -91,7 +103,6 @@ export const mutations = {
     state.updateUserStatus = 'idle';
     state.updateUserError = null;
   },
-
   DELETE_USER_PENDING(state) {
     state.deleteUserStatus = 'loading';
     state.deleteUserError = null;
@@ -100,7 +111,6 @@ export const mutations = {
     state.deleteUserStatus = 'success';
   },
   DELETE_USER_FAILURE(state, error) {
-    state.deleteUserStatus = 'error';
     state.deleteUserError = error;
   },
   RESET_DELETE_USER_STATUS(state) {
@@ -121,6 +131,30 @@ export const actions = {
       return { success: false, message: 'Login failed' };
     } catch (err) {
       const errorMessage = err.response?.data?.message || 'Something went wrong';
+      return { success: false, message: errorMessage };
+    }
+  },
+
+  async uploadProfileImage({ commit }, file) {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      const response = await this.$axios.put('/api/upload/image', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      if (response.data && response.data.resultCode === 'success') {
+        const { imagePath } = response.data;
+        commit('UPDATE_USER_IMAGE', imagePath);
+        return { success: true };
+      } else {
+        const errorMessage = response.data.message || 'Image upload failed on server.';
+        return { success: false, message: errorMessage };
+      }
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || 'Error uploading profile image.';
+      console.error('Error in uploadProfileImage action:', err);
       return { success: false, message: errorMessage };
     }
   },

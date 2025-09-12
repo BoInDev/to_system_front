@@ -1,18 +1,16 @@
 <template>
   <v-dialog v-model="dialog" persistent max-width="416px" max-height="353px">
-
     <v-card class="rounded-xl">
       <v-card-title class="text-h6 font-weight-bold justify-center pt-6">
-        ເພີ່ມພະນັກງານ
+        เพิ่มพนักงาน
       </v-card-title>
 
       <v-card-text class="pt-4">
         <v-container>
-          <!-- v-form ຊ່ວຍໃນການຈັດການຟິວ ແລະ ການກວດສອບຄ່າ -->
           <v-form ref="form">
             <v-text-field
               v-model="employee.firstName"
-              label="ຊື່"
+              label="ชื่อ"
               prepend-inner-icon="mdi-account"
               variant="outlined"
               class="mb-3"
@@ -20,17 +18,25 @@
 
             <v-text-field
               v-model="employee.lastName"
-              label="ນາມສະກຸນ"
+              label="นามสกุล"
               prepend-inner-icon="mdi-account"
               variant="outlined"
               class="mb-3"
             ></v-text-field>
 
-            <v-text-field
+            <!-- v-autocomplete ที่ผูกกับ Vuex store ตามสไตล์ใหม่ -->
+            <v-autocomplete
               v-model="employee.position"
-              label="ຕຳແໜ່ງ"
+              :items="roles"
+              item-text="role_name"
+              item-value="id"
+              label="ตำแหน่ง"
               variant="outlined"
-            ></v-text-field>
+              prepend-inner-icon="mdi-briefcase-outline"
+              :loading="rolesStatus === 'loading'"
+              :disabled="rolesStatus === 'loading' || rolesStatus === 'error'"
+              :error-messages="rolesError"
+            ></v-autocomplete>
           </v-form>
         </v-container>
       </v-card-text>
@@ -46,11 +52,10 @@
           class="px-8 rounded-lg"
         >
           <span class="font-weight-bold" style="color: #686868">
-            ຍົກເລີກ
+            ยกเลิก
           </span>
         </v-btn>
 
-        <!-- ປຸ່ມບັນທຶກ -->
         <v-btn
           @click="saveEmployee"
           color="#0A5182"
@@ -61,7 +66,7 @@
           class="px-8 ml-4 white--text rounded-lg"
         >
           <span class="font-weight-bold">
-            ບັນທຶກ
+            บันทึก
           </span>
         </v-btn>
       </v-card-actions>
@@ -80,15 +85,34 @@ export default {
   },
   data() {
     return {
-      // ຂໍ້ມູນແບບ model ສຳລັບເກັບຄ່າຈາກຟອມ
+      // ข้อมูลแบบ model สำหรับเก็บค่าจากฟอร์ม
       employee: {
         firstName: "",
         lastName: "",
-        position: "",
+        position: null, // ค่าเริ่มต้นสำหรับ v-autocomplete
       },
     };
   },
+  // ใช้ async fetch() เพื่อดึงข้อมูลตอน component ถูกโหลด (ตามสไตล์ Nuxt.js)
+  async fetch() {
+    // ตรวจสอบก่อนว่ายังไม่มีข้อมูล หรือสถานะไม่ใช่ 'success' เพื่อไม่ให้ fetch ซ้ำซ้อน
+    if (this.$store.getters['roles/status'] !== 'success') {
+      await this.$store.dispatch('roles/fetchAll');
+    }
+  },
   computed: {
+    // computed properties ที่เรียกใช้ getters โดยตรง (ตามสไตล์ตัวอย่าง)
+    roles() {
+      return this.$store.getters['roles/all'];
+    },
+    rolesStatus() {
+      return this.$store.getters['roles/status'];
+    },
+    rolesError() {
+      return this.$store.getters['roles/error'];
+    },
+
+    // จัดการ v-model ของ dialog
     dialog: {
       get() {
         return this.value;
@@ -99,16 +123,23 @@ export default {
     },
   },
   methods: {
-    // ປິດ Dialog ແລະ ລ້າງຄ່າຟອມ
+    // ปิด Dialog และล้างค่าฟอร์ม
     closeDialog() {
       this.dialog = false;
       this.$nextTick(() => {
         this.$refs.form.reset();
+        // ต้อง reset model โดยตรงด้วย
+        this.employee = {
+          firstName: "",
+          lastName: "",
+          position: null,
+        };
       });
     },
 
-    // ບັນທຶກຂໍ້ມູນພະນັກງານ
+    // บันทึกข้อมูลพนักงาน
     saveEmployee() {
+      // เมื่อบันทึก `employee.position` จะเป็น id ของตำแหน่งที่เลือก
       this.$emit("save", { ...this.employee });
       this.closeDialog();
     },

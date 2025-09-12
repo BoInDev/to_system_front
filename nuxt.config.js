@@ -68,7 +68,7 @@ export default {
       changeOrigin: true,
     },
     "/api/": {
-      target: process.env.BASE_URL_AUTHUSER, 
+      target: process.env.BASE_URL_AUTHUSER,
       pathRewrite: { "^/api/": "/" },
       changeOrigin: true,
     },
