@@ -2,6 +2,9 @@
   <v-container fluid class="mt-12">
     <!-- 1. ส่วนของหน้าเว็บปกติ จะไม่ถูกพิมพ์ -->
     <ReportsHeader
+      :start="startDate"
+      :end="endDate"
+      :emit-on-mount="false"
       @date-range-changed="handleDateChange"
       @print-clicked="openPrintDialog"
       class="mb-2"
@@ -14,6 +17,7 @@
       v-model="showPrintDialog"
       :items="filteredData"
       :start-date="startDate"
+      :end-date="endDate"
     />
   </v-container>
 </template>
@@ -32,48 +36,108 @@ export default {
   },
   data() {
     return {
-      // 5. เพิ่ม state สำหรับควบคุมการเปิด/ปิด dialog
       showPrintDialog: false,
       startDate: '2025-07-25',
       endDate: '2025-08-13',
-      allData: [
-        // ... ข้อมูลของคุณเหมือนเดิม ...
-         { id: 1, date: '2025-07-25', name: 'phet', position: 'frontend', timeRange: '18:00 - 21:00', totalDays: '7 ມື້', hoursPerDay: '3 ຊົ່ວໂມງ', totalHours: '21 ຊົ່ວໂມງ' },
-        { id: 2, date: '2025-07-26', name: 'tukky', position: 'backend', timeRange: '18:00 - 21:00', totalDays: '7 ມື້', hoursPerDay: '3 ຊົ່ວໂມງ', totalHours: '21 ຊົ່ວໂມງ' },
-        { id: 3, date: '2025-08-01', name: 'phet', position: 'frontend', timeRange: '18:00 - 21:00', totalDays: '7 ມື້', hoursPerDay: '3 ຊົ່ວໂມງ', totalHours: '21 ຊົ່ວໂມງ' },
-        { id: 4, date: '2025-08-10', name: 'tukky', position: 'backend', timeRange: '18:00 - 21:00', totalDays: '7 ມື້', hoursPerDay: '3 ຊົ່ວໂມງ', totalHours: '21 ຊົ່ວໂມງ' },
-      ],
+      allData: [],
+      loading: false,
     }
   },
   computed: {
-    // ... computed property ของคุณเหมือนเดิม ...
+    // Backend already filters by ot_date and ot_date_end.
+    // Use the results directly to avoid filtering out rows by parsing strings.
     filteredData() {
-      if (!this.startDate || !this.endDate) {
-        return this.allData;
-      }
-      const start = new Date(this.startDate);
-      const end = new Date(this.endDate);
-      start.setHours(0, 0, 0, 0);
-      end.setHours(23, 59, 59, 999);
-      return this.allData.filter(item => {
-        const itemDate = new Date(item.date);
-        return itemDate >= start && itemDate <= end;
-      });
+      return this.allData;
     }
   },
   methods: {
-    handleDateChange(dateRange) {
+    async handleDateChange(dateRange) {
       this.startDate = dateRange.start
       this.endDate = dateRange.end
+      await this.fetchData()
+    },
+    formatYmdToDdMMyyyy(value) {
+      if (!value) return ''
+      // Handle ISO like 2025-09-02T00:00:00.000Z or plain YYYY-MM-DD
+      const d = new Date(value)
+      if (!isNaN(d.getTime())) {
+        const dd = String(d.getDate()).padStart(2, '0')
+        const mm = String(d.getMonth() + 1).padStart(2, '0')
+        const yyyy = String(d.getFullYear())
+        return `${dd}/${mm}/${yyyy}`
+      }
+      // Fallback simple split
+      const parts = String(value).split('T')[0].split('-')
+      if (parts.length === 3) {
+        const [yyyy, mm, dd] = parts
+        return `${dd}/${mm}/${yyyy}`
+      }
+      return String(value)
+    },
+    async fetchData() {
+      if (!this.startDate || !this.endDate) return
+      this.loading = true
+      try {
+        const res = await this.$store.dispatch('manage_ot/viewReportOT', {
+          ot_date: this.startDate,
+          ot_date_end: this.endDate,
+        })
+        const rows = res?.message ?? []
+        // Map backend rows to table schema
+        this.allData = rows.map((r, index) => ({
+          id: index + 1,
+          date: (r.ot_date_start === r.ot_date_end)
+            ? this.formatYmdToDdMMyyyy(r.ot_date_start)
+            : `${this.formatYmdToDdMMyyyy(r.ot_date_start)} → ${this.formatYmdToDdMMyyyy(r.ot_date_end)}`,
+          name: `${r.first_name} ${r.last_name || ''}`.trim(),
+          position: r.role_name || '-',
+          timeRange: r['ເວລາເລີ່ມແລະສິ້ນສຸດ'] || '-',
+          totalDays: `${r.total_days_in_month || 0} ມື້`,
+          hoursPerDay: '-',
+          totalHours: `${r.total_hours_in_month || 0} ຊົ່ວໂມງ`,
+        }))
+        this.saveReportState()
+      } catch (e) {
+        this.allData = []
+      } finally {
+        this.loading = false
+      }
     },
     // 6. เปลี่ยน method handlePrint เป็นการเปิด Dialog
     openPrintDialog() {
       this.showPrintDialog = true
     },
+    saveReportState() {
+      try {
+        localStorage.setItem('report_range_v1', JSON.stringify({ start: this.startDate, end: this.endDate }))
+        localStorage.setItem('report_data_v1', JSON.stringify(this.allData))
+      } catch (_) {}
+    },
+    loadReportState() {
+      try {
+        const rangeRaw = localStorage.getItem('report_range_v1')
+        if (rangeRaw) {
+          const range = JSON.parse(rangeRaw)
+          if (range?.start) this.startDate = range.start
+          if (range?.end) this.endDate = range.end
+        }
+        const dataRaw = localStorage.getItem('report_data_v1')
+        if (dataRaw) {
+          const parsed = JSON.parse(dataRaw)
+          if (Array.isArray(parsed)) this.allData = parsed
+        }
+      } catch (_) {}
+    }
   },
+  mounted() {
+    this.loadReportState()
+    // Do not auto-fetch; show cached data until user changes dates
+    if (!this.allData.length) {
+      this.fetchData()
+    }
+  }
 }
 </script>
 
 <style scoped>
-/* ไม่จำเป็นต้องมี style @media print ที่นี่แล้ว เพราะถูกจัดการใน Dialog component */
 </style>

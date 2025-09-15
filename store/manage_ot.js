@@ -52,6 +52,14 @@ export default {
                 throw error
 
             }
+        },
+        async viewReportOT ({commit}, payload){
+            try{
+                const res = await this.$axios.post('http://localhost:7878/masterdata/report/otHours', payload)
+                return res.data
+            }catch(error){
+                throw error
+            }
         }
      },
 

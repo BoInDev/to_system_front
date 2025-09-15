@@ -7,34 +7,17 @@
         <v-col cols="12" md="auto">
           <div class="date-picker-wrapper">
             <label class="date-label">ເລືອກວັນທີ</label>
-            <v-menu
-              v-model="startDateMenu"
-              :close-on-content-click="false"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
+            <v-menu v-model="startDateMenu" :close-on-content-click="false" transition="scale-transition" offset-y
+              min-width="auto">
               <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  :value="formatDate(startDate)"
-                  readonly
-                  solo
-                  flat
-                  hide-details
-                  v-bind="attrs"
-                  v-on="on"
-                  class="date-input"
-                >
+                <v-text-field :value="formatDate(startDate)" readonly solo flat hide-details v-bind="attrs" v-on="on"
+                  class="date-input">
                   <template v-slot:append>
                     <v-icon color="#0A5182">mdi-calendar</v-icon>
                   </template>
                 </v-text-field>
               </template>
-              <v-date-picker
-                v-model="startDate"
-                no-title
-                @input="startDateMenu = false"
-              ></v-date-picker>
+              <v-date-picker v-model="startDate" no-title @input="startDateMenu = false"></v-date-picker>
             </v-menu>
           </div>
         </v-col>
@@ -43,34 +26,17 @@
         <v-col cols="12" md="auto" class="mt-4 mt-md-0 ml-md-4">
           <div class="date-picker-wrapper">
             <label class="date-label">ຫາວັນທີ</label>
-            <v-menu
-              v-model="endDateMenu"
-              :close-on-content-click="false"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
+            <v-menu v-model="endDateMenu" :close-on-content-click="false" transition="scale-transition" offset-y
+              min-width="auto">
               <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  :value="formatDate(endDate)"
-                  readonly
-                  solo
-                  flat
-                  hide-details
-                  v-bind="attrs"
-                  v-on="on"
-                  class="date-input"
-                >
+                <v-text-field :value="formatDate(endDate)" readonly solo flat hide-details v-bind="attrs" v-on="on"
+                  class="date-input">
                   <template v-slot:append>
                     <v-icon color="#0A5182">mdi-calendar</v-icon>
                   </template>
                 </v-text-field>
               </template>
-              <v-date-picker
-                v-model="endDate"
-                no-title
-                @input="endDateMenu = false"
-              ></v-date-picker>
+              <v-date-picker v-model="endDate" no-title @input="endDateMenu = false"></v-date-picker>
             </v-menu>
           </div>
         </v-col>
@@ -79,15 +45,7 @@
 
         <!-- Print Button -->
         <v-col cols="12" md="auto" class="mt-4 mt-md-0">
-          <v-btn
-            color="#0A5182"
-            dark
-            depressed
-            height="48"
-            class="print-btn"
-            block
-            @click="$emit('print-clicked')"
-          >
+          <v-btn color="#0A5182" dark depressed height="48" class="print-btn" block @click="$emit('print-clicked')">
             <v-icon left>mdi-printer</v-icon>
             Print
           </v-btn>
@@ -99,17 +57,46 @@
 
 <script>
 export default {
+  props: {
+    start: {
+      type: String,
+      default: '2025-07-25'
+    },
+    end: {
+      type: String,
+      default: '2025-08-13'
+    },
+    emitOnMount: {
+      type: Boolean,
+      default: true
+    }
+  },
   data: () => ({
-    startDate: '2025-07-25',
+    startDate: '',
     startDateMenu: false,
-    endDate: '2025-08-13',
+    endDate: '',
     endDateMenu: false,
+    ready: false,
   }),
+  mounted() {
+    // Emit initial range so parent can fetch immediately
+    // Initialize internal dates from props first
+    this.startDate = this.start
+    this.endDate = this.end
+    this.$nextTick(() => {
+      this.ready = true
+      if (this.emitOnMount) {
+        this.emitDateRange()
+      }
+    })
+  },
   watch: {
     startDate() {
+      if (!this.ready) return
       this.emitDateRange();
     },
     endDate() {
+      if (!this.ready) return
       this.emitDateRange();
     },
   },
@@ -134,19 +121,23 @@ export default {
   background-color: #ffffff;
   border-radius: 12px;
 }
+
 .date-picker-wrapper {
   display: flex;
   flex-direction: column;
 }
+
 .date-label {
   font-size: 14px;
   color: #4a5568;
   margin-bottom: 6px;
   text-align: left;
 }
+
 ::v-deep .date-input.v-text-field--solo .v-input__control {
   min-height: 48px !important;
 }
+
 ::v-deep .date-input .v-input__slot {
   border: 1px solid #e2e8f0;
   border-radius: 8px !important;
@@ -154,6 +145,7 @@ export default {
   background-color: #fff !important;
   padding: 0 12px !important;
 }
+
 .print-btn {
   border-radius: 8px;
   font-weight: bold;
@@ -166,6 +158,7 @@ export default {
   .print-btn {
     width: 120px;
   }
+
   .v-btn--block {
     display: inline-flex !important;
     width: auto !important;

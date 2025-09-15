@@ -91,13 +91,18 @@
       </div>
     </v-sheet>
 
-    <AssignmentEditDialog v-model="editDialog.show" :employees="employees" :initial-employee="currentEditingAssignment"
+    <AssignmentEditDialog v-model="editDialog.show" :employees="userList" :initial-employee="currentEditingAssignment"
       @save="handleAssignmentSave" />
 
     <AddReportDialog v-model="taskDialog.show" :day="taskDialog.day" :initial-log-data="currentEditingLogData"
       @save="handleTaskSave" />
 
-    <ViewReportDialog v-model="viewDialog.show" :log-data="viewDialog.logData" />
+    <ViewReportDialog
+      v-model="viewDialog.show"
+      :log-data="viewDialog.logData"
+      :ot-records="viewDialog.otRecords"
+      :date-range-text="viewDialog.dateRangeText"
+    />
     <ViewOtTime v-model="viewOtTimeDialog" :ot-data="otData" />
 
   </v-container>
@@ -118,6 +123,39 @@ export default {
     AssignmentEditDialog,
     ViewReportDialog,
     ViewOtTime // <-- เพิ่มตรงนี้
+  },
+  async mounted() {
+    this.loadSelectionFromStorage();
+    // Ensure dropdown users are available for proper IDs
+    try {
+      if (!this.userList || this.userList.length === 0) {
+        await this.$store.dispatch('manage_ot/getDropdownUser');
+      }
+    } catch (e) {
+      // ignore for now
+    }
+    this.loadAssignmentsFromStorage();
+    this.loadTasksFromStorage();
+  },
+  watch: {
+    selectedMonth() {
+      this.saveSelectionToStorage();
+    },
+    currentYear() {
+      this.saveSelectionToStorage();
+    },
+    assignments: {
+      handler() {
+        this.saveAssignmentsToStorage();
+      },
+      deep: true,
+    },
+    tasks: {
+      handler() {
+        this.saveTasksToStorage();
+      },
+      deep: true,
+    },
   },
   data() {
     const today = new Date();
@@ -186,7 +224,9 @@ export default {
       // 3. [ADDED] เพิ่ม state สำหรับ View Dialog
       viewDialog: {
         show: false,
-        logData: null
+        logData: null,
+        otRecords: [],
+        dateRangeText: ''
       }
     };
   },
@@ -236,6 +276,70 @@ export default {
     },
   },
   methods: {
+    saveSelectionToStorage() {
+      try {
+        const key = 'ot_calendar_selection_v1';
+        const payload = { month: this.selectedMonth, year: this.currentYear };
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch (e) {
+        // ignore storage errors
+      }
+    },
+    loadSelectionFromStorage() {
+      try {
+        const key = 'ot_calendar_selection_v1';
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.month === 'number') this.selectedMonth = parsed.month;
+        if (typeof parsed?.year === 'number') this.currentYear = parsed.year;
+      } catch (e) {
+        // ignore parse errors
+      }
+    },
+    saveAssignmentsToStorage() {
+      try {
+        const key = 'ot_assignments_v1';
+        localStorage.setItem(key, JSON.stringify(this.assignments));
+      } catch (e) {
+        // ignore storage errors
+      }
+    },
+    loadAssignmentsFromStorage() {
+      try {
+        const key = 'ot_assignments_v1';
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) || {};
+        // Replace reactively
+        Object.keys(parsed).forEach((k) => {
+          this.$set(this.assignments, k, parsed[k]);
+        });
+      } catch (e) {
+        // ignore parse errors
+      }
+    },
+    saveTasksToStorage() {
+      try {
+        const key = 'ot_tasks_v1';
+        localStorage.setItem(key, JSON.stringify(this.tasks));
+      } catch (e) {
+        // ignore storage errors
+      }
+    },
+    loadTasksFromStorage() {
+      try {
+        const key = 'ot_tasks_v1';
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) || {};
+        Object.keys(parsed).forEach((k) => {
+          this.$set(this.tasks, k, parsed[k]);
+        });
+      } catch (e) {
+        // ignore parse errors
+      }
+    },
     getFirstName(name) {
       if (!name || typeof name !== 'string') return '';
       return name.split(/\s+/)[0];
@@ -320,6 +424,55 @@ export default {
         };
       }
       this.$set(this.assignments[key], slotIndex, normalized);
+      this.saveAssignmentsToStorage();
+      // Persist to backend
+      this.persistAssignmentToBackend(day, normalized);
+    },
+    async persistAssignmentToBackend(day, employee) {
+      try {
+        if (!employee || !employee.id) return;
+        const ot_date = `${day.year}-${String(day.month + 1).padStart(2, '0')}-${String(day.date).padStart(2, '0')}`;
+        const window = await this.fetchOtTimeWindowForDate(ot_date);
+        const payload = {
+          employee_id: employee.id,
+          start_time: window.start,
+          end_time: window.end,
+          ot_date,
+          ot_type_id: 1,
+        };
+        await this.$store.dispatch('manage_ot/addEmployeeOt', payload);
+      } catch (e) {
+        // Optionally surface a toast/snackbar here
+        console.error('Failed to persist OT assignment', e);
+      }
+    },
+    async fetchOtTimeWindowForDate(isoDate) {
+      try {
+        const res = await this.$store.dispatch('manage_ot/viewReportOT', {
+          ot_date: isoDate,
+          ot_date_end: isoDate,
+        });
+        const rows = res?.message ?? [];
+        let earliest = null;
+        let latest = null;
+        rows.forEach((r) => {
+          const range = r['ເວລາເລີ່ມແລະສິ້ນສຸດ'] || r.timeRange || '';
+          if (typeof range !== 'string') return;
+          const parts = range.split('-').map((s) => s && String(s).trim());
+          if (parts.length !== 2) return;
+          const s = (parts[0] || '').slice(0,5);
+          const e = (parts[1] || '').slice(0,5);
+          if (/^\d{2}:\d{2}$/.test(s)) {
+            if (!earliest || s < earliest) earliest = s;
+          }
+          if (/^\d{2}:\d{2}$/.test(e)) {
+            if (!latest || e > latest) latest = e;
+          }
+        });
+        return { start: earliest || '18:00', end: latest || '21:00' };
+      } catch (e) {
+        return { start: '18:00', end: '21:00' };
+      }
     },
     getTaskForDay(day) {
       const key = this.getDayKey(day);
@@ -353,15 +506,36 @@ export default {
       } else {
         this.$delete(this.tasks, key);
       }
+      this.saveTasksToStorage();
     },
 
     // 4. [ADDED] สร้าง Method สำหรับเปิด View Dialog
-    openViewDialog(day) {
+    async openViewDialog(day) {
+      // Local notes (if any)
       const logData = this.getTaskForDay(day);
-      if (logData) {
-        this.viewDialog.logData = logData;
-        this.viewDialog.show = true;
+      this.viewDialog.logData = logData || null;
+
+      // Backend OT data for the given day (use same date as both start and end)
+      const yyyy = String(day.year);
+      const mm = String(day.month + 1).padStart(2, '0');
+      const dd = String(day.date).padStart(2, '0');
+      const theDate = `${yyyy}-${mm}-${dd}`;
+      this.viewDialog.dateRangeText = theDate;
+
+      try {
+        const res = await this.$store.dispatch('manage_ot/viewReportOT', {
+          ot_date: theDate,
+          ot_date_end: theDate,
+        });
+        // API returns { success, message }, message is rows array
+        const rows = res?.message ?? [];
+        this.viewDialog.otRecords = Array.isArray(rows) ? rows : [];
+      } catch (e) {
+        this.viewDialog.otRecords = [];
+        // optional: show toast
       }
+
+      this.viewDialog.show = true;
     },
   },
 };
