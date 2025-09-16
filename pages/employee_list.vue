@@ -23,13 +23,14 @@
 
     <!-- แสดงตารางพนักงาน -->
     <v-card class="mt-2">
-      <!-- เพิ่ม ref="employeeTable" เพื่อให้สามารถเรียกใช้ method จากข้างนอกได้ -->
-      <EmployeeTable ref="employeeTable" />
+      <EmployeeTable
+        :items="tableItems"
+        :loading="isLoading"
+        @refresh-data="fetchAllEmployees"
+      />
     </v-card>
 
-    <!-- ฟอร์มสำหรับเพิ่มพนักงาน (จะแสดงเป็น Dialog) -->
-    <!-- ใช้ v-model เพื่อควบคุมการเปิด/ปิด -->
-    <!-- ใช้ @user-saved เพื่อรอรับสัญญาณเมื่อบันทึกสำเร็จ -->
+    <!-- ฟอร์มสำหรับเพิ่มพนักงาน -->
     <AddEmployeeForm
       v-model="addDialog"
       @user-saved="onEmployeeAdded"
@@ -40,7 +41,7 @@
 <script>
 import SearchField from '~/components/Search/index.vue'
 import AddEmployeeForm from '~/components/Employee/AddEmployeeForm.vue'
-import EmployeeTable from '~/components/Employee/Table.vue' // เปลี่ยนชื่อจาก Table เป็น EmployeeTable เพื่อความชัดเจน
+import EmployeeTable from '~/components/Employee/Table.vue'
 
 export default {
   name: 'EmployeeListPage',
@@ -51,28 +52,90 @@ export default {
   },
   data() {
     return {
-      // ตัวแปรสำหรับควบคุมการเปิด-ปิด Dialog เพิ่มพนักงาน
       addDialog: false,
+      tableItems: [],
+      isLoading: false,
+      debounceTimer: null,
     }
   },
+  mounted() {
+    this.fetchAllEmployees()
+  },
   methods: {
-    // Method สำหรับรับค่าจากการค้นหา (ยังไม่ได้ implement)
-    handleSearch(query) {
-      console.log('Searching for:', query)
-      // คุณสามารถส่งค่า query นี้ไปให้ EmployeeTable เพื่อกรองข้อมูลได้ในอนาคต
-      // เช่น this.$refs.employeeTable.filterData(query);
+    async fetchAllEmployees() {
+      this.isLoading = true
+      try {
+        const response = await this.$axios.$post('/api/getAll/employee')
+        if (response?.success && Array.isArray(response.message)) {
+          const filteredUsers = response.message.filter(user => {
+            const role = user.role_name?.toLowerCase()
+            return role !== 'admin' && role !== 'superadmin'
+          })
+          this.tableItems = filteredUsers.map((user, idx) => ({
+            ...user,
+            id: `${user.employee_id}-${idx}`,
+          }))
+        } else {
+          this.tableItems = []
+        }
+      } catch (error) {
+        console.error("Error fetching all employees:", error)
+        this.tableItems = []
+      } finally {
+        this.isLoading = false
+      }
     },
 
-    // Method สำหรับเปิด Dialog เพิ่มพนักงาน
+    handleSearch(query) {
+      clearTimeout(this.debounceTimer)
+      this.debounceTimer = setTimeout(async () => {
+        if (!query || query.trim() === '') {
+          this.fetchAllEmployees()
+          return
+        }
+
+        this.isLoading = true
+        try {
+          const payload = { search_box: query.trim() };
+          const response = await this.$axios.$post('/api/search/employee', payload);
+
+          let employeeData = [];
+
+          // ตรวจสอบว่า response ที่ได้เป็น Array โดยตรงหรือไม่
+          if (Array.isArray(response)) {
+            employeeData = response;
+          }
+          // หรือเป็นโครงสร้างแบบ object ที่เราเคยใช้
+          else if (response?.success && Array.isArray(response.message)) {
+            employeeData = response.message;
+          }
+
+          // กรองและ map ข้อมูลจาก employeeData ที่เราได้มา
+          const filteredUsers = employeeData.filter(user => {
+            const role = user.role_name?.toLowerCase()
+            return role !== 'admin' && role !== 'superadmin'
+          })
+          this.tableItems = filteredUsers.map((user, idx) => ({
+            ...user,
+            id: `${user.employee_id || idx}-${idx}`,
+          }))
+
+        } catch (error) {
+          console.error("Error searching employees:", error)
+          this.tableItems = []
+        } finally {
+          this.isLoading = false
+        }
+      }, 500)
+    },
+
     openAddEmployeeDialog() {
       this.addDialog = true
     },
 
-    // Method ที่จะถูกเรียกเมื่อฟอร์มบันทึกข้อมูลพนักงานสำเร็จ
     onEmployeeAdded() {
       console.log('Employee added successfully, refreshing table...')
-      // สั่งให้ตารางโหลดข้อมูลใหม่
-      this.$refs.employeeTable.$fetch()
+      this.fetchAllEmployees()
     },
   },
 }

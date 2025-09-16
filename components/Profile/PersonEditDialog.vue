@@ -8,17 +8,13 @@
       <v-card-text>
         <v-container>
           <v-row>
+            <!-- Loop ຍັງຄືເກົ່າ ແຕ່ personalFields ບໍ່ມີ 'position' ແລ້ວ -->
             <v-col v-for="field in personalFields" :key="field.key" cols="12" sm="6">
               <v-select
                 v-if="field.type === 'select'"
                 v-model="editForm[field.key]"
                 :items="field.items"
                 :label="field.label"
-                :item-text="field.itemText"
-                :item-value="field.itemValue"
-                :loading="field.key === 'position' && positionsStatus === 'loading'"
-                :error-messages="field.key === 'position' ? positionsError : null"
-                :no-data-text="positionsStatus === 'loading' ? 'ກຳລັງໂຫລດ...' : 'ບໍ່ມີຂໍ້ມູນ'"
                 outlined dense
               />
               <v-text-field
@@ -42,7 +38,8 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from 'vuex';
+// ເອົາ mapGetters ອອກ ເພາະບໍ່ໄດ້ໃຊ້ getters ຈາກ roles ແລ້ວ
+import { mapActions } from 'vuex';
 
 export default {
   name: 'PersonEditDialog',
@@ -55,18 +52,13 @@ export default {
     isSaving: false,
   }),
   computed: {
-    ...mapGetters({
-      positions: 'roles/all',
-      positionsStatus: 'roles/status',
-      positionsError: 'roles/error',
-    }),
+    // ບໍ່ຈຳເປັນຕ້ອງໃຊ້ mapGetters ສຳລັບ roles ອີກຕໍ່ໄປ
     personalFields() {
       return [
         { key: 'firstName', label: 'ຊື່' },
         { key: 'lastName', label: 'ນາມສະກຸນ' },
         { key: 'gender', label: 'ເພດ', type: 'select', items: ['ຊາຍ', 'ຍິງ'] },
         { key: 'phone', label: 'ເບີໂທ' },
-        { key: 'position', label: 'ຕຳແໜ່ງ', type: 'select', items: this.positions, itemText: 'role_name', itemValue: 'role_name' },
       ];
     },
   },
@@ -74,13 +66,12 @@ export default {
     value(isOpen) {
       if (isOpen) {
         this.editForm = { ...this.initialData };
-        this.fetchRoles();
+        // ບໍ່ຈຳເປັນຕ້ອງ fetchRoles() ອີກຕໍ່ໄປ
       }
     },
   },
   methods: {
     ...mapActions({
-      fetchRoles: 'roles/fetchAll',
       updateEmployee: 'employees/update',
     }),
     close() {
@@ -90,7 +81,7 @@ export default {
       if (!this.initialData?.employee_id) return alert('ບໍ່ພົບ ID ຂອງພະນັກງານ');
 
       this.isSaving = true;
-      const selectedRole = this.positions.find(r => r.role_name === this.editForm.position);
+      // ບໍ່ຈຳເປັນຕ້ອງຊອກຫາ role_id ອີກຕໍ່ໄປ
 
       const payload = {
         employee_id: this.initialData.employee_id,
@@ -98,7 +89,6 @@ export default {
         last_name: this.editForm.lastName,
         phone_number: this.editForm.phone,
         gender_id: this.editForm.gender === 'ຊາຍ' ? 1 : 2,
-        role_id: selectedRole?.role_id || null,
       };
 
       try {

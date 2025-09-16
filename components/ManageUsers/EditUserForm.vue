@@ -1,4 +1,5 @@
 <template>
+  <!-- ... ສ່ວນ template ຂອງທ່ານບໍ່ມີການປ່ຽນແປງ ... -->
   <div>
     <v-dialog v-model="dialog" persistent max-width="460px">
       <v-card class="rounded-xl">
@@ -20,108 +21,51 @@
           </v-alert>
 
           <v-form ref="form">
-            <v-row dense>
-              <!-- First + Last Name -->
+            <v-row dense class="pa-2">
+              <!-- First Name -->
               <v-col cols="6">
+                <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ຊື່ຜູ້ໃຊ້</label>
                 <v-text-field
                   v-model="user.firstName"
-                  label="ຊື່"
+                  placeholder="ປ້ອນຊື່"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
                 />
               </v-col>
+              <!-- Last Name -->
               <v-col cols="6">
+                <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ນາມສະກຸນ</label>
                 <v-text-field
                   v-model="user.lastName"
-                  label="ນາມສະກຸນ"
+                  placeholder="ປ້ອນນາມສະກຸນ"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
                 />
               </v-col>
 
-              <!-- Gender -->
+              <!-- Role -->
               <v-col cols="12">
-                <v-radio-group
-                  v-model="user.gender_id"
-                  row
-                  density="compact"
-                  hide-details="auto"
-                >
-                  <v-radio label="ຍິງ" :value="1" />
-                  <v-radio label="ຊາຍ" :value="2" />
-                </v-radio-group>
-              </v-col>
-
-              <!-- Address, Role, Phone -->
-              <v-col cols="4">
-                <v-select
-                  v-model="user.provinceId"
-                  :items="provinces"
-                  item-text="province_name"
-                  item-value="province_id"
-                  label="ແຂວງ"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                  @update:modelValue="onProvinceChange"
-                />
-              </v-col>
-              <v-col cols="4">
-                <v-select
-                  v-model="user.districtId"
-                  :items="filteredDistricts"
-                  item-text="district_name"
-                  item-value="district_id"
-                  label="ເມືອງ"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                  :disabled="!user.provinceId"
-                  @update:modelValue="onDistrictChange"
-                />
-              </v-col>
-              <v-col cols="4">
-                <v-select
-                  v-model="user.villageId"
-                  :items="filteredVillages"
-                  item-text="village_name"
-                  item-value="village_id"
-                  label="ບ້ານ"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                  :disabled="!user.districtId"
-                />
-              </v-col>
-              <v-col cols="12">
+                 <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ສິດຜູ້ໃຊ້</label>
                 <v-select
                   v-model="user.roleId"
                   :items="allRoles"
                   item-text="role_name"
                   item-value="role_id"
-                  label="ຕຳແໜ່ງ"
+                  placeholder="ເລືອກສິດຜູ້ໃຊ້"
                   density="compact"
                   variant="outlined"
                   hide-details="auto"
                 />
               </v-col>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="user.phone"
-                  label="ເບີໂທ"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                />
-              </v-col>
+
             </v-row>
           </v-form>
         </v-card-text>
 
         <!-- Buttons -->
-        <v-card-actions class="justify-end pa-2">
+        <v-card-actions class="justify-end pa-4">
           <v-btn
             @click="closeDialog"
             variant="flat"
@@ -161,39 +105,25 @@ export default {
   data() {
     return {
       dialog: this.value,
-      user: this.getEmptyUser(), // เริ่มต้นด้วย user ที่ว่างเปล่า
+      user: this.getEmptyUser(),
       saveError: null,
       showSuccessDialog: false,
       successMessage: "",
     };
   },
   created() {
-    this.$store.dispatch("address/fetchAddresses");
     this.$store.dispatch("roles/fetchAll");
   },
   computed: {
-    provinces() {
-      return this.$store.getters["address/provinces"];
-    },
-    filteredDistricts() {
-      return this.user.provinceId
-        ? this.$store.getters["address/districtsByProvinceId"](
-            this.user.provinceId
-          )
-        : [];
-    },
-    filteredVillages() {
-      return this.user.districtId
-        ? this.$store.getters["address/villagesByDistrictId"](
-            this.user.districtId
-          )
-        : [];
-    },
     allRoles() {
-      return this.$store.getters["roles/all"];
+      return (this.$store.getters["roles/all"] || []).map(role => ({
+          role_id: role.role_id,
+          role_name: role.role_name
+      }));
     },
     updateUserStatus() {
-      return this.$store.getters["authUser/updateUserStatus"];
+      // CORRECTED: Pointing to the new 'employeeList' store module
+      return this.$store.getters["employeeList/updateUserStatus"];
     },
   },
   watch: {
@@ -202,14 +132,11 @@ export default {
     },
     dialog(val) {
       if (val) {
-        // เมื่อ dialog เปิด (val === true)
-        // ใช้ $nextTick เพื่อรอให้ DOM และข้อมูล computed พร้อม
         this.$nextTick(() => {
           this.populateForm();
         });
       } else {
-        // เมื่อ dialog ปิด (val === false)
-        this.resetForm(); // เรียกใช้ resetForm ที่นี่
+        this.resetForm();
       }
       this.$emit("input", val);
     },
@@ -222,34 +149,24 @@ export default {
           employee_id: newUser.employee_id,
           firstName: newUser.first_name || "",
           lastName: newUser.last_name || "",
-          gender_id: newUser.gender_id ? Number(newUser.gender_id) : 1,
-          provinceId: newUser.province_id ? Number(newUser.province_id) : null,
-          districtId: newUser.district_id ? Number(newUser.district_id) : null,
-          villageId: newUser.village_id ? Number(newUser.village_id) : null,
           roleId: newUser.role_id ? Number(newUser.role_id) : null,
-          phone: newUser.phone_number || "",
           employee_status_id: newUser.employee_status_id ? Number(newUser.employee_status_id) : 1,
         };
       } else {
         this.user = this.getEmptyUser();
       }
     },
-    onProvinceChange() {
-      this.user.districtId = null;
-      this.user.villageId = null;
-    },
-    onDistrictChange() {
-      this.user.villageId = null;
-    },
     closeDialog() {
       this.dialog = false;
     },
     async saveUser() {
       this.saveError = null;
+      // CORRECTED: Dispatching the new action in the 'employeeList' store module
       const result = await this.$store.dispatch(
-        "authUser/updateUser",
+        "employeeList/updateUser",
         this.user
       );
+
       if (result.success) {
         this.closeDialog();
         this.successMessage = result.message || "ບັນທຶກສຳເລັດ";
@@ -261,31 +178,24 @@ export default {
     },
     resetForm() {
       this.saveError = null;
-      this.$store.dispatch("authUser/resetUpdateUserStatus");
+      // CORRECTED: Dispatching the reset action in the 'employeeList' store module
+      this.$store.dispatch("employeeList/resetUpdateUserStatus");
       if (this.$refs.form) this.$refs.form.resetValidation();
-
-      // --- จุดที่แก้ไข ---
-      // เพิ่มบรรทัดนี้เพื่อล้างข้อมูลผู้ใช้เก่าออกไป
       this.user = this.getEmptyUser();
-      // --------------------
-
     },
     getEmptyUser() {
       return {
         firstName: "",
         lastName: "",
-        gender_id: 1,
-        provinceId: null,
-        districtId: null,
-        villageId: null,
         roleId: null,
-        phone: "",
         employee_status_id: 1,
       };
     },
   },
 };
 </script>
+
+
 
 <style scoped>
 .v-btn {
@@ -294,14 +204,5 @@ export default {
 }
 .text-white {
   color: white !important;
-}
-label {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 0.875rem;
-  color: rgba(0, 0, 0, 0.6);
-}
-.v-radio-group {
-  padding-top: 0;
 }
 </style>

@@ -1,25 +1,19 @@
+<!-- components/ManageUsers/Table.vue -->
 <template>
   <div class="table-container">
-    <!-- Loading -->
-    <div v-if="$fetchState.pending" class="loading-state">
+    <!-- สถานะ Loading: แสดงผลตาม props 'loading' ที่ได้รับมา -->
+    <div v-if="loading" class="loading-state">
       <p>ກຳລັງໂຫຼດ...</p>
       <v-progress-circular indeterminate color="primary"></v-progress-circular>
     </div>
 
-    <!-- Error -->
-    <div v-else-if="$fetchState.error" class="error-state">
-      <p>ເກີດຂໍ້ຜິດພາດ: {{ $fetchState.error.message }}</p>
-      <v-btn @click="$fetch">ລອງໃໝ່</v-btn>
-    </div>
-
-    <!-- Table -->
-    <div v-else>
+    <!-- ตารางข้อมูล: แสดงเมื่อ loading เสร็จแล้ว และมีข้อมูล (items.length > 0) -->
+    <div v-else-if="items.length > 0">
       <div class="table-wrapper">
         <v-simple-table>
           <thead>
             <tr style="background-color: #BCE2FB;">
               <th class="text-center">ລຳດັບ</th>
-              <th class="text-center">ເບີໂທ</th>
               <th class="text-center">ຊື່-ນາມສະກຸນ</th>
               <th class="text-center">ຕຳແໜ່ງ</th>
               <th class="text-center">ສະຖານະ</th>
@@ -27,13 +21,13 @@
             </tr>
           </thead>
           <tbody>
+            <!-- วนลูปข้อมูลจาก paginatedItems ที่คำนวณจาก props 'items' -->
             <tr
-              v-for="(item, index) in paginatedDesserts"
+              v-for="(item, index) in paginatedItems"
               :key="item.id"
               :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
             >
               <td class="text-center">{{ (page - 1) * itemsPerPage + index + 1 }}</td>
-              <td class="text-center">{{ item.phone_number }}</td>
               <td class="text-center">{{ item.full_name }}</td>
               <td class="text-center">{{ item.role_name }}</td>
               <td class="text-center">{{ item.status || 'Active' }}</td>
@@ -41,12 +35,9 @@
                 <v-btn icon color="#0777C2" @click="openEditDialog(item)">
                   <v-icon>mdi-pencil-outline</v-icon>
                 </v-btn>
-
-
-                <v-btn v-if="item?.employee_id === user?.employee_id" icon color="grey">
+                <v-btn v-if="item?.employee_id === user?.employee_id" icon color="grey" disabled>
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
-
                 <v-btn v-else icon color="#CE2122" @click="openDeleteDialog(item)">
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
@@ -61,6 +52,7 @@
 
       <!-- Pagination -->
       <v-pagination
+        v-if="totalPages > 1"
         v-model="page"
         :length="totalPages"
         :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
@@ -68,12 +60,15 @@
       />
     </div>
 
-    <!-- Dialogs -->
+    <!-- สถานะไม่มีข้อมูล: แสดงเมื่อ loading เสร็จแล้ว แต่ไม่มีข้อมูล -->
+    <div v-else class="error-state">
+      <p>ບໍ່ມີຂໍ້ມູນ</p>
+    </div>
+
+    <!-- Dialogs ต่างๆ (โค้ดส่วนนี้ทำงานภายใน component เหมือนเดิม) -->
     <EditUserForm v-model="editDialog" :edited-user="selectedUser" @user-updated="onUserUpdated" />
     <RefreshPasswordForm v-model="refreshDialog" :user="userToRefresh"/>
     <SuccessDialog v-model="successDialogVisible" :message="successMessage"/>
-
-    <!-- Delete Dialog -->
     <v-dialog v-model="dialogDelete" max-width="460px" persistent>
       <v-card class="text-center pa-5">
         <v-icon size="48" color="#F89923">mdi-alert-circle-outline</v-icon>
@@ -112,10 +107,20 @@ import SuccessDialog from '@/components/Shared/SuccessDialog.vue'
 
 export default {
   components: { EditUserForm, RefreshPasswordForm, SuccessDialog },
+  // 1. รับ Props จาก Parent Component
+  props: {
+    items: {
+      type: Array,
+      default: () => [],
+    },
+    loading: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       user: null,
-      desserts: [],
       page: 1,
       itemsPerPage: 8,
       dialogDelete: false,
@@ -131,17 +136,7 @@ export default {
       successMessage: '',
     }
   },
-  async fetch() {
-    try {
-      const response = await this.$axios.$post('/api/getAll/employee');
-      this.desserts = response?.success && Array.isArray(response.message)
-        ? response.message.map((user, index) => ({ ...user, id: `${user.employee_id}-${index}` }))
-        : []
-    } catch {
-      this.desserts = []
-    }
-  },
-mounted() {
+  mounted() {
     if (process.client) {
       const userData = localStorage.getItem('user')
       if (userData) {
@@ -151,12 +146,13 @@ mounted() {
   },
   computed: {
     ...mapGetters('authUser', ['deleteUserStatus']),
+    // 2. คำนวณค่าต่างๆ จาก props 'items' ที่ได้รับมา
     totalPages() {
-      return Math.ceil(this.desserts.length / this.itemsPerPage)
+      return Math.ceil(this.items.length / this.itemsPerPage)
     },
-    paginatedDesserts() {
+    paginatedItems() {
       const start = (this.page - 1) * this.itemsPerPage
-      return this.desserts.slice(start, start + this.itemsPerPage)
+      return this.items.slice(start, start + this.itemsPerPage)
     },
     isDeleting() {
       return this.deleteUserStatus === 'loading';
@@ -168,8 +164,11 @@ mounted() {
       this.selectedUser = { ...item }
       this.editDialog = true
     },
+    // 3. เมื่อมีการอัปเดตข้อมูลสำเร็จ ให้ส่ง Event 'refresh-data' บอก Parent
     onUserUpdated() {
-      this.$fetch()
+      this.$emit('refresh-data')
+      this.successMessage = 'ອັບເດດສຳເລັດ.'
+      this.successDialogVisible = true
     },
     openDeleteDialog(item) {
       this.itemToDelete = item
@@ -195,7 +194,8 @@ mounted() {
       })
       if (result.success) {
         this.closeDeleteDialog()
-        await this.$fetch()
+        // 4. เมื่อลบข้อมูลสำเร็จ ให้ส่ง Event 'refresh-data' บอก Parent
+        this.$emit('refresh-data')
         this.successMessage = 'ລຶບສຳເລັດ.'
         this.successDialogVisible = true
       } else {
@@ -216,6 +216,7 @@ mounted() {
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
   height: 200px;
+  gap: 1rem;
 }
 .table-wrapper { overflow-x: auto; border: 1px solid #ddd; border-radius: 4px; }
 .odd-row { background-color: #fff; }

@@ -1,3 +1,4 @@
+<!-- components/Search/index.vue -->
 <template>
   <v-row align="center" no-gutters>
     <v-col>
