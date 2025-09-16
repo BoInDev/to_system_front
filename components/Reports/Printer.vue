@@ -80,7 +80,7 @@
             <table class="print-table">
               <thead>
                 <tr>
-                  <th>ລ/ດ</th>
+                  <th>ລຳດັບ</th>
                   <th>ຊື່ ແລະ ນາມ ສະກຸນ</th>
                   <th>ຕຳແໜ່ງ</th>
                   <th>ວັນ, ເດືອນ, ປີ</th>
@@ -124,15 +124,9 @@
                 <span>ຊົ່ວໂມງ</span>
               </div> -->
               <div class="agreement">
-                <p><strong>ຂໍ້ຕົກລົງ:</strong></p>
-                <p>
-                  1. ກ່ອນຈະປະຕີບັດຕ້ອງຂຽນເອກະສານສະເໜີວຽກລ່ວງເວລາ, ຜ່ານການເຫັນດີຈາກຫົວໜ່ວຍງານ ແລະ
-                  ຂະແໜງທີ່ຕົນສັງກັດກ່ອນຈຶ່ງຈະສາມາດປະຕິບັດໄດ້.
-                </p>
-                <p>
-                  2. ພາຍຫຼັງເຮັດວຽກລ່ວງເວລາສຳເລັດແລ້ວ ໃຫ້ພະນັກງານສົ່ງເອກະສານສະເໜີໃຫ້ຂະແໜງການເງິນ
-                  ໃນກໍລະນີທີ່ສົ່ງຊ້າເກີນກຳນົດບໍລິສັດຈະບໍ່ອະນุมັດ.
-                </p>
+                <p><strong>ຜູ້ອຳນວຍການ</strong></p>
+                <p><strong>ພະແນກບໍລິຫານ ແລະ ບຸກຄະລາກອນ</strong></p>
+
               </div>
             </div>
           </div>
@@ -241,6 +235,10 @@ export default {
 </script>
 
 <style scoped>
+* {
+  font-family: 'Phetsarath OT', sans-serif;
+}
+
 /* นำ Style จาก PrintDialog.vue มาใช้ */
 /* --- Main Dialog Styles --- */
 .print-dialog-container {
@@ -270,6 +268,7 @@ export default {
 }
 
 .settings-header .title {
+  font-family: 'Phetsarath OT', sans-serif;
   font-size: 1.375rem;
   font-weight: 500;
 }
@@ -384,25 +383,31 @@ export default {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 20px;
+
 }
 
 .print-table th,
 .print-table td {
   border: 1px solid #000;
-  padding: 8px;
+  padding: 3px;
   text-align: left;
   font-size: 0.9em;
   vertical-align: middle;
 }
 
 .print-table th {
-  background-color: #f2f2f2;
-  font-weight: bold;
   text-align: center;
+  ;
+  background-color: #0A5182 !important;
+  color: white !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
+
 
 .print-table td {
   height: 30px;
+  width: auto;
 }
 
 .text-center {
@@ -423,13 +428,31 @@ export default {
   margin: 0 10px;
 }
 
-.agreement p {
-  font-size: 0.8em;
-  margin-bottom: 5px;
+.agreement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+  font-size: 1em;
+  width: 100%;
 }
+
+.agreement p {
+  font-size: medium;
+  font-weight: bold;
+  margin: 0;
+}
+
 
 /* --- สไตล์สำหรับการพิมพ์จริง (@media print) --- */
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   @page {
     size: A4 portrait;
     margin: 0;
@@ -452,7 +475,7 @@ export default {
     width: 100%;
     height: auto;
     overflow: visible;
-    background-color: white;
+    background-color: blue;
     padding: 0;
   }
 
