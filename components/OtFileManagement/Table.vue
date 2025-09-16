@@ -1,42 +1,79 @@
-<!-- components/Table/ot-file-management.vue -->
+<!-- components/OtFileManagement/Table.vue -->
 <template>
   <div class="table-container">
     <v-simple-table class="table-responsive">
       <template v-slot:default>
         <thead>
           <tr style="background-color: #BCE2FB;">
-            <th class="text-center header-text" style="min-width: 80px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ລຳດັບ</th>
-            <th class="text-center header-text" style="min-width: 200px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຊື່ ແລະ ນາມສະກຸນ</th>
-            <th class="text-center header-text" style="min-width: 120px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຕຳແໜ່ງ</th>
-            <th class="text-center header-text" style="min-width: 150px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຈຳນວນຊົ່ວໂມງໂອທີ</th>
-            <th class="text-center header-text" style="min-width: 120px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຈັດການ</th>
+            <th class="text-center header-text"
+              style="min-width: 80px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ລຳດັບ</th>
+            <th class="text-center header-text"
+              style="min-width: 200px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຊື່ ແລະ
+              ນາມສະກຸນ</th>
+            <th class="text-center header-text"
+              style="min-width: 120px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຕຳແໜ່ງ</th>
+            <th class="text-center header-text"
+              style="min-width: 150px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">
+              ຈຳນວນຊົ່ວໂມງໂອທີທັງໝົດໃນໜຶ່ງເດືອນ</th>
+            <th class="text-center header-text"
+              style="min-width: 120px; position: sticky; top: 0; background-color: #BCE2FB; z-index: 1;">ຈັດການ</th>
           </tr>
         </thead>
         <tbody>
-          <!-- ສະແດງແຖວຂໍ້ມູນ ຖ້າຫາກມີຂໍ້ມູນ -->
-          <template v-if="paginatedReportData.length > 0">
-            <tr
-              v-for="(item, index) in paginatedReportData"
-              :key="item.id"
-              :class="index % 2 === 0 ? 'odd-row' : 'even-row'"
-            >
+          <!-- Loading State -->
+          <template v-if="loading">
+            <tr>
+              <td colspan="5" class="text-center py-8">
+                <v-progress-circular indeterminate color="primary" size="40"></v-progress-circular>
+                <div class="mt-2">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
+              </td>
+            </tr>
+          </template>
+
+          <!-- Error State -->
+          <template v-else-if="error">
+            <tr>
+              <td colspan="5" class="text-center py-8 red--text">
+                <v-icon large color="red lighten-1">mdi-alert-circle-outline</v-icon>
+                <div class="mt-2">{{ error }}</div>
+                <v-btn small color="primary" class="mt-2" @click="fetchData">
+                  ລອງໃໝ່
+                </v-btn>
+              </td>
+            </tr>
+          </template>
+
+          <!-- Data Rows -->
+          <template v-else-if="paginatedData.length > 0">
+            <tr v-for="(item, index) in paginatedData" :key="item.employee_id || item.emp_id || index"
+              :class="index % 2 === 0 ? 'odd-row' : 'even-row'">
               <td class="text-center">{{ item.no }}</td>
               <td class="text-left">{{ item.name }}</td>
               <td class="text-center">{{ item.position }}</td>
               <td class="text-center">{{ item.hours }} ຊົ່ວໂມງ</td>
               <td class="text-center">
-                <v-btn icon color="#2196F3" @click="emitPrintEvent(item)">
+                <v-btn icon color="#2196F3" @click="handlePrintItem(item)">
                   <v-icon>mdi-printer</v-icon>
                 </v-btn>
               </td>
             </tr>
           </template>
-          <!-- ສະແດງຂໍ້ຄວາມ "ບໍ່ມີຂໍ້ມູນ" ຖ້າ array ວ່າງ -->
+
+          <!-- No Data State -->
           <template v-else>
             <tr>
-              <td colspan="5" class="text-center py-8 grey--text">
+              <td colspan="100" class="text-center py-8 grey--text">
                 <v-icon large color="grey lighten-1">mdi-inbox-arrow-down-outline</v-icon>
                 <div class="mt-2">ບໍ່ມີຂໍ້ມູນລາຍງານສຳລັບເດືອນນີ້</div>
+                <div class="mt-2 text-caption">Debug: reportData.length = {{ reportData.length }}</div>
+                <div class="mt-1 text-caption">Year: {{ year }}, Month: {{ month }}</div>
+                <div class="mt-1 text-caption">Loading: {{ loading }}, Error: {{ error }}</div>
+                <div class="mt-1 text-caption">First item: {{ reportData[0] ? JSON.stringify(reportData[0]) : 'No data'
+                }}</div>
+                <div class="mt-1 text-caption">Paginated data length: {{ paginatedData.length }}</div>
+                <div class="mt-1 text-caption">First paginated item: {{ paginatedData[0] ?
+                  JSON.stringify(paginatedData[0]) : 'No data' }}</div>
+                <v-btn small @click="fetchData" class="mt-2">Refresh Data</v-btn>
               </td>
             </tr>
           </template>
@@ -44,62 +81,145 @@
       </template>
     </v-simple-table>
 
-    <!-- ສະແດງ Pagination ສະເພາະເມື່ອມີຂໍ້ມູນຫຼາຍກວ່າ 1 ໜ້າ -->
+    <!-- Pagination -->
     <div v-if="totalPages > 1" class="pagination-wrapper">
-      <v-pagination
-        v-model="page"
-        :length="totalPages"
-        :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
-        class="custom-pagination"
-      ></v-pagination>
+      <v-pagination v-model="currentPage" :length="totalPages" :total-visible="$vuetify.breakpoint.smAndDown ? 5 : 7"
+        class="custom-pagination"></v-pagination>
     </div>
   </div>
 </template>
 
 <script>
 export default {
-  // 1. ເພີ່ມ props ເພື່ອຮັບຂໍ້ມູນຈາກ Parent Component
+  name: 'OtFileManagementTable',
   props: {
-    reportData: {
-      type: Array,
+    year: {
+      type: Number,
       required: true,
-      default: () => [] // ໃຫ້ default ເປັນ array ວ່າງ
+      default: () => new Date().getFullYear()
+    },
+    month: {
+      type: Number,
+      required: true,
+      default: () => new Date().getMonth() + 1
     }
   },
   data() {
     return {
-      page: 1,
-      itemsPerPage: 8,
-      // 2. ລົບ reportData ທີ່ເປັນ hardcode ອອກຈາກ data()
+      loading: false,
+      error: null,
+      reportData: [],
+      currentPage: 1,
+      itemsPerPage: 8
     }
   },
   computed: {
     totalPages() {
-      // 3. ປ່ຽນມາໃຊ້ this.reportData ຈາກ props
       return Math.ceil(this.reportData.length / this.itemsPerPage)
     },
-    paginatedReportData() {
-      const start = (this.page - 1) * this.itemsPerPage
+    paginatedData() {
+      const start = (this.currentPage - 1) * this.itemsPerPage
       const end = start + this.itemsPerPage
-      // 4. ໃຊ້ this.reportData ຈາກ props ໃນການ slice
-      const slicedData = this.reportData.slice(start, end)
+      const source = Array.isArray(this.reportData) ? this.reportData : []
+      const slicedData = source.slice(start, end)
 
-      // 5. ສ້າງລຳດັບ (no) ແບບ dynamic ໂດຍອີງຕາມໜ້າປັດຈຸບັນ
       return slicedData.map((item, index) => ({
         ...item,
-        no: start + index + 1
+        no: start + index + 1,
+        name: item.full_name || `${item.first_name || ''} ${item.last_name || ''}`.trim(),
+        position: item.role_name || 'ບໍ່ລະບຸ',
+        hours: item.total_hours_in_month || item.total_hours || 0
       }))
     }
   },
-  // 6. ເພີ່ມ watch ເພື່ອ reset page ກັບไปໜ້າ 1 ທຸກຄັ້ງທີ່ຂໍ້ມູນຫຼັກປ່ຽນ
   watch: {
-    reportData() {
-      this.page = 1;
+    year: {
+      handler() {
+        this.currentPage = 1
+        this.fetchData()
+      },
+      immediate: false
+    },
+    month: {
+      handler() {
+        this.currentPage = 1
+        this.fetchData()
+      },
+      immediate: false
     }
   },
+  async mounted() {
+    console.log('Component mounted with props:', { year: this.year, month: this.month })
+
+    // Check if user is authenticated
+    if (process.client) {
+      const token = localStorage.getItem('token')
+      console.log('Token exists:', !!token)
+      if (!token) {
+        this.error = 'ບໍ່ມີການເຂົ້າສູ່ລະບົບ'
+        return
+      }
+    }
+
+    await this.fetchData()
+  },
   methods: {
-    emitPrintEvent(item) {
+    async fetchData() {
+      console.log('Fetching data for year:', this.year, 'month:', this.month)
+      this.loading = true
+      this.error = null
+      this.currentPage = 1
+
+      try {
+        const payload = {
+          year: this.year,
+          month: this.month
+        }
+        console.log('Sending payload to API:', payload)
+        const response = await this.$store.dispatch('manage_ot/viewAllOTByMonth', payload)
+
+        console.log('API Response:', response)
+
+        if (response.success) {
+          // Prefer monthly_summary for table display; fallback to daily_records
+          const message = response.message || {}
+          this.reportData = Array.isArray(message.monthly_summary)
+            ? message.monthly_summary
+            : Array.isArray(message.daily_records)
+              ? message.daily_records
+              : []
+          console.log('Report data set:', this.reportData)
+          console.log('First item structure:', this.reportData[0])
+          console.log('Full response message:', response.message)
+        } else {
+          this.error = response.message || 'ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້'
+          this.reportData = []
+          console.log('API returned error:', this.error)
+        }
+      } catch (error) {
+        console.error('Error fetching OT data:', error)
+        this.error = 'ບໍ່ມີຂໍ້ມູນການເຮັດ OT'
+        this.reportData = []
+      } finally {
+        this.loading = false
+        console.log('Loading finished. Report data length:', this.reportData.length)
+      }
+    },
+
+    handlePrintItem(item) {
       this.$emit('print-item', item)
+    },
+
+    getAllDataForPrint() {
+      const source = Array.isArray(this.reportData) ? this.reportData : []
+      const mapped = source.map((item, idx) => ({
+        ...item,
+        no: idx + 1,
+        name: item.full_name || `${item.first_name || ''} ${item.last_name || ''}`.trim(),
+        position: item.role_name || 'ບໍ່ລະບຸ',
+        hours: item.total_hours_in_month || item.total_hours || 0
+      }))
+      this.$emit('print-all', mapped)
     }
   }
 }
@@ -113,11 +233,11 @@ export default {
   border-radius: 8px;
   background-color: #fff;
   width: 100%;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  max-height: 70vh; /* ປັບຄວາມສູງຕາມຄວາມເໝາະສົມ */
+  max-height: 70vh;
 }
 
 /* ສີພື້ນແຖວ */
@@ -148,8 +268,8 @@ export default {
 
 /* ຕຳແໜ່ງ Pagination */
 .pagination-wrapper {
-  position: sticky; /* Make it sticky */
-  bottom: 0; /* Stick to the bottom of the container */
+  position: sticky;
+  bottom: 0;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -157,7 +277,7 @@ export default {
   padding: 16px 0;
   background-color: #fff;
   border-top: 1px solid #EAEAEA;
-  z-index: 2; /* Ensure it's above table rows */
+  z-index: 2;
 }
 
 /* Custom styles for pagination */

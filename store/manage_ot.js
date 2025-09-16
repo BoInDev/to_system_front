@@ -60,6 +60,17 @@ export default {
             }catch(error){
                 throw error
             }
+        },
+        async viewAllOTByMonth ({commit}, payload){
+            try{
+                console.log('Store action: Sending request to API with payload:', payload)
+                const res = await this.$axios.post('http://localhost:7878/manageOt/get/sumEmployeeOt', payload)
+                console.log('Store action: API response:', res.data)
+                return res.data
+            }catch(err){
+                console.error('Store action: API error:', err)
+                throw err
+            }
         }
      },
 

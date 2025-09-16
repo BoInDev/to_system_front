@@ -37,8 +37,8 @@ export default {
   data() {
     return {
       showPrintDialog: false,
-      startDate: '2025-07-25',
-      endDate: '2025-08-13',
+      startDate: new Date().toISOString().split('T')[0], 
+      endDate: new Date().toISOString().split('T')[0], 
       allData: [],
       loading: false,
     }

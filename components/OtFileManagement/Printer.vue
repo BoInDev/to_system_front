@@ -1,15 +1,9 @@
 <!-- components/PrintDialog.vue -->
 <template>
-  <v-dialog
-    :value="value"
-    @input="$emit('input', $event)"
-    max-width="1200px"
-    content-class="elevation-0"
-    persistent
-    scrollable
-  >
+  <v-dialog :value="value" @input="$emit('input', $event)" max-width="1200px" content-class="elevation-0" persistent
+    scrollable>
     <div class="print-dialog-container">
-    
+
       <div class="print-settings-panel">
         <div class="settings-header">
           <div class="header-text">
@@ -21,28 +15,14 @@
 
         <div class="settings-body">
           <label class="setting-label">ເຄື່ອງພິມ</label>
-          <v-select
-            :items="[
-              'EPSON5580A4 (L3250 Series)',
-              'ສົ່ງໄປທີ່ OneNote',
-              'Microsoft Print to PDF',
-            ]"
-            v-model="settings.printer"
-            outlined
-            dense
-            hide-details
-            class="mb-4"
-          ></v-select>
+          <v-select :items="[
+            'EPSON5580A4 (L3250 Series)',
+            'ສົ່ງໄປທີ່ OneNote',
+            'Microsoft Print to PDF',
+          ]" v-model="settings.printer" outlined dense hide-details class="mb-4"></v-select>
           <label class="setting-label">ຈຳນວນສຳເນົາ</label>
-          <v-text-field
-            v-model.number="settings.copies"
-            type="number"
-            min="1"
-            outlined
-            dense
-            hide-details
-            class="mb-4"
-          ></v-text-field>
+          <v-text-field v-model.number="settings.copies" type="number" min="1" outlined dense hide-details
+            class="mb-4"></v-text-field>
           <label class="setting-label">ຮູບແບບເອກະສານ</label>
           <v-radio-group v-model="settings.layout" row class="mt-0 pt-0 mb-2">
             <v-radio label="ຕັ້ງ" value="portrait"></v-radio>
@@ -53,27 +33,14 @@
             <v-radio label="ທັງໝົດ" value="all"></v-radio>
             <v-radio value="custom" class="custom-pages-radio">
               <template v-slot:label>
-                <v-text-field
-                  v-model="settings.customPagesRange"
-                  placeholder="ເຊັ່ນ: 1-5, 8, 11-13"
-                  dense
-                  hide-details
-                  outlined
-                  class="custom-pages-input"
-                  :disabled="settings.pages !== 'custom'"
-                  @focus="settings.pages = 'custom'"
-                ></v-text-field>
+                <v-text-field v-model="settings.customPagesRange" placeholder="ເຊັ່ນ: 1-5, 8, 11-13" dense hide-details
+                  outlined class="custom-pages-input" :disabled="settings.pages !== 'custom'"
+                  @focus="settings.pages = 'custom'"></v-text-field>
               </template>
             </v-radio>
           </v-radio-group>
           <label class="setting-label">ຮູບແບບສີ</label>
-          <v-select
-            :items="['ດຳຂາວ', 'ສີ']"
-            v-model="settings.color"
-            outlined
-            dense
-            hide-details
-          ></v-select>
+          <v-select :items="['ດຳຂາວ', 'ສີ']" v-model="settings.color" outlined dense hide-details></v-select>
         </div>
         <v-spacer></v-spacer>
         <div class="settings-actions">
@@ -88,11 +55,8 @@
       <!-- ສ່ວນທີ 2: ໜ້າຕົວຢ່າງເອກະສານ (ດ້ານຂວາ)           -->
       <!-- ======================================================= -->
       <div class="document-preview-panel" id="printable-area">
-        <div
-          v-for="(item, index) in itemsToPrint"
-          :key="`page-${item.id || index}`"
-          class="document-paper-wrapper printable-page"
-        >
+        <div v-for="(item, index) in itemsToPrint" :key="`page-${item.id || index}`"
+          class="document-paper-wrapper printable-page">
           <div class="ot-document-content">
             <!-- ສ່ວນຫົວເອກະສານ -->
             <div class="document-top-section">
@@ -105,7 +69,7 @@
                   <p>ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ</p>
                 </div>
                 <h3 class="main-title">
-                  ໃບນຳສະເໜີຂໍເບີກເງິນລ່ວງເວລາ (OT) ປະຈຳເດືອນ 7/2025
+                  ໃບນຳສະເໜີຂໍເບີກເງິນລ່ວງເວລາ (OT) ປະຈຳເດືອນ {{ month }}/{{ year }}
                 </h3>
               </div>
               <div class="header-placeholder"></div>
@@ -113,13 +77,15 @@
 
             <div class="info-line">
               <div class="info-item">
-                ຊື່-ນາມສະກຸນ: <span class="value">{{ item.name }}</span>
+                ຊື່-ນາມສະກຸນ: <span class="value">{{ resolvedName(item) }}</span>
               </div>
               <div class="info-item">
-                ຕຳແໜ່ງ: <span class="value">{{ item.position }}</span>
+                ຕຳແໜ່ງ: <span class="value">
+                  <p>ວິຊາການ</p>
+                </span>
               </div>
               <div class="info-item">
-                ຫນ່ວຍງານ: <span class="value">{{ item.department }}</span>
+                ຫນ່ວຍງານ: <span class="value">{{ resolvedPosition(item) }}</span>
               </div>
             </div>
 
@@ -138,11 +104,8 @@
                 </tr>
               </thead>
               <tbody>
-                <template v-if="item.ot_records && item.ot_records.length > 0">
-                  <tr
-                    v-for="(record, rec_index) in item.ot_records"
-                    :key="`record-${rec_index}`"
-                  >
+                <template v-if="resolvedRecords(item).length > 0">
+                  <tr v-for="(record, rec_index) in resolvedRecords(item)" :key="`record-${rec_index}`">
                     <td>{{ rec_index + 1 }}</td>
                     <td>{{ record.date }}</td>
                     <td>{{ record.time_range }}</td>
@@ -151,11 +114,8 @@
                     <td></td>
                   </tr>
                 </template>
-                <tr
-                  v-for="i in 9 - (item.ot_records?.length || 0)"
-                  :key="`empty-${i}`"
-                >
-                  <td>{{ (item.ot_records?.length || 0) + i }}</td>
+                <tr v-for="i in 9 - resolvedRecords(item).length" :key="`empty-${i}`">
+                  <td>{{ resolvedRecords(item).length + i }}</td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -166,7 +126,7 @@
               <tfoot>
                 <tr>
                   <td colspan="2" class="text-right pr-2">ລວມຊົ່ວໂມງ:</td>
-                  <td class="text-center total-hours">{{ item.hours || 0 }}</td>
+                  <td class="text-center total-hours">{{ totalHoursForItem(item) }}</td>
                   <td colspan="2" class="text-left pl-2">ຊົ່ວໂມງ</td>
                 </tr>
               </tfoot>
@@ -210,12 +170,10 @@
 
 
 <script>
-// 1. นำเข้าคอมโพเนนต์ Logo (กรุณาตรวจสอบ Path ให้ถูกต้อง)
 import Logo from "@/components/Logo/Logo.vue";
 
 export default {
   name: "PrintDialog",
-  // 2. ลงทะเบียนคอมโพเนนตเพื่อให้ Template รู้จัก
   components: {
     Logo,
   },
@@ -225,6 +183,14 @@ export default {
       type: Array,
       default: () => [],
       validator: (value) => Array.isArray(value),
+    },
+    year: {
+      type: Number,
+      default: () => new Date().getFullYear(),
+    },
+    month: {
+      type: Number,
+      default: () => new Date().getMonth() + 1,
     },
   },
   data() {
@@ -251,6 +217,98 @@ export default {
     },
   },
   methods: {
+    resolvedName(item) {
+      const fromFull = item?.full_name
+      const fromJoined = item?.name
+      const fromParts = `${item?.first_name || ''} ${item?.last_name || ''}`.trim()
+      return fromFull || fromJoined || fromParts || '-'
+    },
+    resolvedPosition(item) {
+      return item?.position || item?.role_name || '-'
+    },
+    totalHoursForItem(item) {
+      if (item && Array.isArray(item.ot_records) && item.ot_records.length > 0) {
+        return item.ot_records.reduce((sum, r) => sum + (Number(r.hours) || 0), 0)
+      }
+      if (item && Array.isArray(item.ot_details) && item.ot_details.length > 0) {
+        return item.ot_details.reduce((sum, d) => sum + (Number(d.total_hours_each_day) || Number(d.hours) || 0), 0)
+      }
+      if (item?.total_hours_in_month != null) return Number(item.total_hours_in_month) || 0
+      if (item?.hours != null) return Number(item.hours) || 0
+      if (item?.total_hours_each_day != null) return Number(item.total_hours_each_day) || 0
+      return 0
+    },
+    formatDate(dateStr) {
+      try {
+        const d = new Date(dateStr)
+        if (isNaN(d)) return ''
+        const y = d.getFullYear()
+        const m = String(d.getMonth() + 1).padStart(2, '0')
+        const day = String(d.getDate()).padStart(2, '0')
+        return `${day}/${m}/${y}`
+      } catch {
+        return ''
+      }
+    },
+    weekdayName(dateStr) {
+      try {
+        const d = new Date(dateStr)
+        if (isNaN(d)) return ''
+        const idx = d.getDay()
+        const names = ['ອາທິດ', 'ຈັນ', 'ອັງຄານ', 'ພຸດ', 'ພະຫັດ', 'ສຸກ', 'ເສົາ']
+        return names[idx]
+      } catch {
+        return ''
+      }
+    },
+    formatDateRange(start, end) {
+      const s = this.formatDate(start)
+      const e = this.formatDate(end)
+      if (s && e) return `${s} - ${e}`
+      return s || e || ''
+    },
+    resolvedRecords(item) {
+      if (item && Array.isArray(item.ot_records) && item.ot_records.length > 0) {
+        return item.ot_records
+      }
+      if (item && Array.isArray(item.ot_details) && item.ot_details.length > 0) {
+        return item.ot_details.map((d) => ({
+          date: this.weekdayName(d.ot_date),
+          time_range: d.ot_time || d.time_range || '',
+          hours: d.total_hours_each_day || d.hours || 0,
+          full_date: this.formatDate(d.ot_date)
+        }))
+      }
+      // Fallbacks from monthly summary structures
+      const start = item?.ot_date_start
+      const end = item?.ot_date_end
+      const timeRange = item?.['ເວລາເລີ່ມແລະສິ້ນສຸດ'] || item?.time_range || ''
+      const hours = item?.total_hours_in_month || item?.hours || 0
+      // Case A: per-day summary row available
+      if (item?.ot_date) {
+        const perDayHours = item?.total_hours_each_day ?? hours
+        return [
+          {
+            date: this.formatDate(item.ot_date),
+            time_range: timeRange,
+            hours: perDayHours,
+            full_date: this.formatDate(item.ot_date)
+          }
+        ]
+      }
+      // Case B: monthly range summary
+      if (start || end || timeRange || hours) {
+        return [
+          {
+            date: this.formatDateRange(start, end),
+            time_range: timeRange,
+            hours: hours,
+            full_date: ''
+          }
+        ]
+      }
+      return []
+    },
     parsePageRange(range) {
       try {
         const pages = new Set();
@@ -298,12 +356,14 @@ export default {
 
 <style scoped>
 /* --- Main Dialog Styles --- */
+/* --- Main Dialog Styles --- */
 .print-dialog-container {
   display: flex;
   background-color: #fff;
   height: 95vh;
   max-height: 860px;
 }
+
 .print-settings-panel {
   width: 380px;
   flex-shrink: 0;
@@ -313,6 +373,7 @@ export default {
   background-color: #f8f9fa;
   color: #3c4043;
 }
+
 .settings-header {
   padding: 16px 24px;
   border-bottom: 1px solid #dadce0;
@@ -320,18 +381,22 @@ export default {
   justify-content: space-between;
   align-items: center;
 }
+
 .title {
   font-size: 1.375rem;
   font-weight: 500;
 }
+
 .subtitle {
   font-size: 0.875rem;
   color: #5f6368;
   margin-top: 4px;
 }
+
 .settings-body {
   padding: 16px 24px;
 }
+
 .setting-label {
   font-size: 0.9rem;
   font-weight: 500;
@@ -340,13 +405,16 @@ export default {
   display: block;
   text-transform: none;
 }
+
 .custom-pages-input {
   margin-left: 8px;
   margin-top: -8px;
 }
+
 :deep(.custom-pages-radio .v-label) {
   width: 100%;
 }
+
 .settings-actions {
   padding: 16px 24px;
   display: flex;
@@ -356,6 +424,7 @@ export default {
   background-color: #f8f9fa;
   border-top: 1px solid #dadce0;
 }
+
 .settings-actions .v-btn {
   text-transform: none;
   font-weight: 500;
@@ -370,23 +439,26 @@ export default {
   padding: 32px;
   overflow-y: auto;
 }
+
 .document-paper-wrapper {
   background-color: white;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   border: 1px solid #dadce0;
   margin: 0 auto;
   width: 100%;
-  max-width: 21cm; /* A4 width */
-  aspect-ratio: 210 / 297; /* A4 ratio */
+  max-width: 21cm;
+  aspect-ratio: 210 / 297;
 }
+
 .printable-page {
   margin-bottom: 32px;
 }
+
 .printable-page:last-child {
   margin-bottom: 0;
 }
 
-/* --- Document Content Styles --- */
+/* --- Document Content --- */
 .ot-document-content {
   font-family: "Phetsarath OT", "Noto Sans Lao", sans-serif;
   padding: 1.5cm;
@@ -397,8 +469,6 @@ export default {
   height: 100%;
 }
 
-/* === START: CODE ADDED & MODIFIED FOR LOGO PLACEMENT === */
-/* ปรับ Container หลักของส่วนหัวเป็น Flexbox */
 .document-top-section {
   display: flex;
   justify-content: space-between;
@@ -406,37 +476,35 @@ export default {
   margin-bottom: 24px;
 }
 
-/* กลุ่มข้อความตรงกลาง */
 .doc-title-group {
   text-align: center;
   flex-grow: 1;
 }
 
-/* Container สำหรับ Logo (ซ้าย) และพื้นที่ว่าง (ขวา) */
 .logo-container,
 .header-placeholder {
   flex-shrink: 0;
-  width: 80px; /* ปรับความกว้างได้ตามขนาดโลโก้ */
+  width: 80px;
 }
 
-/* ทำให้รูปใน Logo Component ตอบสนองดีขึ้น (เผื่อไว้) */
 .logo-container :deep(img) {
   max-width: 100%;
   height: auto;
   display: block;
 }
-/* === END: CODE ADDED & MODIFIED FOR LOGO PLACEMENT === */
 
 .doc-header {
   line-height: 1.6;
   font-weight: 700;
 }
+
 .main-title {
   text-align: center;
   font-size: 14pt;
   font-weight: 700;
   margin: 0;
 }
+
 .info-line {
   display: flex;
   justify-content: space-between;
@@ -444,47 +512,55 @@ export default {
   font-size: 11pt;
   gap: 20px;
 }
+
 .info-item {
   display: flex;
   flex-grow: 1;
   white-space: nowrap;
 }
+
 .info-item .value {
-  border-bottom: 1.5px dotted #000;
+  border-bottom: 1.5px;
   width: 100%;
   margin-left: 8px;
   display: inline-block;
   padding: 0 2px;
   min-height: 0.1em;
 }
+
 .ot-table {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 5px;
 }
+
 .ot-table th,
 .ot-table td {
   border: 1.5px solid #000;
-  padding: 2px;
+  padding: 4px;
   text-align: center;
   font-size: 10pt;
   vertical-align: middle;
 }
+
 .ot-table thead th {
   background-color: #3a5c94;
   color: #fff;
   font-weight: 700;
   padding: 8px;
 }
+
 .ot-table tbody tr {
   height: 25px;
 }
+
 .ot-table tfoot td {
   border: none;
   font-weight: 700;
   font-size: 11pt;
   padding: 12px 4px;
 }
+
 .total-hours {
   border-bottom: 1.5px solid #000 !important;
   border-top: 1.5px solid #000 !important;
@@ -493,25 +569,11 @@ export default {
 .document-bottom-section {
   margin-top: 24px;
 }
+
 .doc-footer {
   font-size: 10pt;
   line-height: 1.5;
   margin-top: 2px;
-}
-.text-right {
-  text-align: right;
-}
-.text-left {
-  text-align: left;
-}
-.text-center {
-  text-align: center;
-}
-.pr-2 {
-  padding-right: 4px;
-}
-.pl-2 {
-  padding-left: 4px;
 }
 
 .signature-container {
@@ -523,31 +585,40 @@ export default {
   padding-right: 32px;
   box-sizing: border-box;
 }
+
 .signature-box {
   text-align: center;
 }
+
 .signature-space {
   height: 2px;
 }
+
 .signature-title {
   font-weight: bold;
 }
 
-/* ======================================================= */
-/* ส่วนที่ 3: สไตล์สำหรับการพิมพ์จริง (@media print)       */
-/* ======================================================= */
+/* --- Media print --- */
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   @page {
     size: A4 portrait;
     margin: 5mm;
   }
+
   body * {
     visibility: hidden;
   }
+
   #printable-area,
   #printable-area * {
     visibility: visible;
   }
+
   .print-dialog-container {
     position: absolute;
     left: 0;
@@ -557,13 +628,16 @@ export default {
     overflow: visible;
     background-color: white;
   }
+
   .print-settings-panel {
     display: none;
   }
+
   .document-preview-panel {
     padding: 0;
     background-color: white;
   }
+
   .document-paper-wrapper {
     box-shadow: none;
     border: none;
@@ -572,6 +646,7 @@ export default {
     margin: 0;
     page-break-after: always;
   }
+
   .printable-page:last-child {
     page-break-after: auto;
   }
