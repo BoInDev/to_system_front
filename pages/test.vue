@@ -14,12 +14,6 @@
                         add
                     </v-btn>
                 </div>
-
-
-
-
-
-
                 <div v-for="(item, i) in items" :key="i">
                     {{ i + 1 }} {{ item?.img || " no data" }}
                     <h1>product</h1>

@@ -1,147 +1,304 @@
+<!-- components/Employee/AddEmployeeForm.vue -->
 <template>
-  <v-dialog v-model="dialog" persistent max-width="416px" max-height="353px">
-    <v-card class="rounded-xl">
-      <v-card-title class="text-h6 font-weight-bold justify-center pt-6">
-        เพิ่มพนักงาน
-      </v-card-title>
+  <div>
+    <v-dialog
+      v-model="dialog"
+      persistent
+      max-width="600px"
+      @keydown.esc="closeDialog"
+    >
+      <v-card>
+        <v-card-title>
+          <span class="text-h5">ເພີ່ມຂໍ້ມູນຜູ້ໃຊ້</span>
+          <v-spacer></v-spacer>
+          <v-btn icon @click="closeDialog">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
 
-      <v-card-text class="pt-4">
-        <v-container>
-          <v-form ref="form">
-            <v-text-field
-              v-model="employee.firstName"
-              label="ชื่อ"
-              prepend-inner-icon="mdi-account"
-              variant="outlined"
-              class="mb-3"
-            ></v-text-field>
+        <v-card-text class="pt-2 pb-0">
+          <v-container fluid class="pa-2">
+            <v-alert v-if="saveError" type="error" dense text class="mb-4">
+              {{ saveError }}
+            </v-alert>
 
-            <v-text-field
-              v-model="employee.lastName"
-              label="นามสกุล"
-              prepend-inner-icon="mdi-account"
-              variant="outlined"
-              class="mb-3"
-            ></v-text-field>
+            <v-form ref="form" v-model="valid" lazy-validation>
+              <v-row>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="user.firstName"
+                    label="ຊື່"
+                    :rules="[rules.required]"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                  />
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="user.lastName"
+                    label="ນາມສະກຸນ"
+                    :rules="[rules.required]"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                  />
+                </v-col>
+                <v-col cols="12" class="py-0">
+                  <v-label>ເພດ</v-label>
+                  <v-radio-group
+                    v-model="user.gender_id"
+                    inline
+                    hide-details="auto"
+                    row
+                  >
+                    <v-radio label="ຍິງ" :value="2"></v-radio>
+                    <v-radio label="ຊາຍ" :value="1"></v-radio>
+                  </v-radio-group>
+                </v-col>
 
-            <!-- v-autocomplete ที่ผูกกับ Vuex store ตามสไตล์ใหม่ -->
-            <v-autocomplete
-              v-model="employee.position"
-              :items="roles"
-              item-text="role_name"
-              item-value="id"
-              label="ตำแหน่ง"
-              variant="outlined"
-              prepend-inner-icon="mdi-briefcase-outline"
-              :loading="rolesStatus === 'loading'"
-              :disabled="rolesStatus === 'loading' || rolesStatus === 'error'"
-              :error-messages="rolesError"
-            ></v-autocomplete>
-          </v-form>
-        </v-container>
-      </v-card-text>
+                <v-col cols="4">
+                  <v-autocomplete
+                    v-model="user.province_id"
+                    :items="provinces"
+                    item-text="province_name"
+                    item-value="province_id"
+                    label="ແຂວງ"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                    :loading="addressLoading"
+                    @update:model-value="onProvinceChange"
+                    :rules="[rules.required]"
+                  />
+                </v-col>
+                <v-col cols="4">
+                  <v-autocomplete
+                    v-model="user.district_id"
+                    :items="districts"
+                    item-text="district_name"
+                    item-value="district_id"
+                    label="ເມືອງ"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                    :disabled="!user.province_id"
+                    @update:model-value="onDistrictChange"
+                    :rules="[rules.required]"
+                  />
+                </v-col>
+                <v-col cols="4">
+                  <v-autocomplete
+                    v-model="user.village_id"
+                    :items="villages"
+                    item-text="village_name"
+                    item-value="village_id"
+                    label="ບ້ານ"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                    :disabled="!user.district_id"
+                    :rules="[rules.required]"
+                  />
+                </v-col>
 
-      <v-card-actions class="justify-end pb-6">
-        <v-btn
-          @click="closeDialog"
-          size="large"
-          variant="outlined"
-          color="#ECEFF1"
-          width="116px"
-          height="56px"
-          class="px-8 rounded-lg"
-        >
-          <span class="font-weight-bold" style="color: #686868">
-            ยกเลิก
-          </span>
-        </v-btn>
+                <v-col cols="12">
+                  <v-select
+                    v-model="user.position"
+                    :items="allRoles"
+                    item-text="role_name"
+                    item-value="role_id"
+                    label="ຕຳແໜ່ງ"
+                    :rules="[rules.required]"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                    :loading="rolesStatus === 'loading'"
+                    :disabled="rolesStatus === 'loading'"
+                    :error-messages="rolesError"
+                  />
+                </v-col>
+                <v-col cols="6">
+                  <v-text-field
+                    v-model="user.phone"
+                    label="ເບີໂທລະສັບ"
+                    :rules="[rules.required, rules.phone]"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                  />
+                </v-col>
+                <v-col cols="6">
+                  <v-text-field
+                    v-model="user.password"
+                    label="ລະຫັດຜ່ານ"
+                    :rules="[rules.required, rules.minLength(6)]"
+                    :append-inner-icon="
+                      showPassword ? 'mdi-eye' : 'mdi-eye-off'
+                    "
+                    :type="showPassword ? 'text' : 'password'"
+                    @click:append-inner="showPassword = !showPassword"
+                    density="compact"
+                    variant="outlined"
+                    hide-details="auto"
+                  />
+                </v-col>
+              </v-row>
+            </v-form>
+          </v-container>
+        </v-card-text>
 
-        <v-btn
-          @click="saveEmployee"
-          color="#0A5182"
-          size="large"
-          variant="flat"
-          width="116px"
-          height="56px"
-          class="px-8 ml-4 white--text rounded-lg"
-        >
-          <span class="font-weight-bold">
-            บันทึก
-          </span>
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="grey darken-1" text @click="closeDialog">ຍົກເລີກ</v-btn>
+          <v-btn
+            color="blue darken-1"
+            variant="flat"
+            :loading="addUserStatus === 'loading'"
+            :disabled="!valid"
+            @click="saveUser"
+            >ບັນທຶກ</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <SuccessDialog v-model="showSuccessDialog" :message="successMessage" />
+  </div>
 </template>
 
 <script>
+import SuccessDialog from "~/components/Shared/SuccessDialog.vue";
+
 export default {
-  name: "AddEmployeeForm",
+  components: {
+    SuccessDialog,
+  },
+  // 1. รับค่า `value` จาก v-model
   props: {
     value: {
       type: Boolean,
-      required: true,
+      default: false,
     },
   },
   data() {
     return {
-      // ข้อมูลแบบ model สำหรับเก็บค่าจากฟอร์ม
-      employee: {
-        firstName: "",
-        lastName: "",
-        position: null, // ค่าเริ่มต้นสำหรับ v-autocomplete
+      valid: true,
+      showPassword: false,
+      saveError: null,
+      user: this.getInitialUserData(),
+      rules: {
+        required: (value) => !!value || "ຈໍາເປັນຕ້ອງປ້ອນ",
+        phone: (value) => /^[0-9\s+]+$/.test(value) || "ເບີໂທບໍ່ຖືກຕ້ອງ",
+        minLength: (len) => (v) =>
+          (v || "").length >= len || `ຢ່າງນ້ອຍ ${len} ໂຕອັກສອນ`,
       },
+      showSuccessDialog: false,
+      successMessage: "",
     };
   },
-  // ใช้ async fetch() เพื่อดึงข้อมูลตอน component ถูกโหลด (ตามสไตล์ Nuxt.js)
-  async fetch() {
-    // ตรวจสอบก่อนว่ายังไม่มีข้อมูล หรือสถานะไม่ใช่ 'success' เพื่อไม่ให้ fetch ซ้ำซ้อน
-    if (this.$store.getters['roles/status'] !== 'success') {
-      await this.$store.dispatch('roles/fetchAll');
-    }
-  },
   computed: {
-    // computed properties ที่เรียกใช้ getters โดยตรง (ตามสไตล์ตัวอย่าง)
-    roles() {
-      return this.$store.getters['roles/all'];
-    },
-    rolesStatus() {
-      return this.$store.getters['roles/status'];
-    },
-    rolesError() {
-      return this.$store.getters['roles/error'];
-    },
-
-    // จัดการ v-model ของ dialog
+    // 2. สร้าง computed property `dialog` เพื่อเชื่อม props กับ v-dialog
     dialog: {
       get() {
         return this.value;
       },
-      set(val) {
-        this.$emit("input", val);
+      set(newValue) {
+        // เมื่อมีการเปลี่ยนแปลงจากภายใน (เช่น กดปุ่มปิด) ให้ส่ง event 'input' กลับไปหาแม่
+        this.$emit("input", newValue);
       },
+    },
+    // Vuex Getters
+    allRoles() {
+      return this.$store.getters["roles/all"];
+    },
+    rolesStatus() {
+      return this.$store.getters["roles/status"];
+    },
+    rolesError() {
+      return this.$store.getters["roles/error"];
+    },
+    addUserStatus() {
+      return this.$store.getters["authUser/addUserStatus"];
+    },
+    addressLoading() {
+      return this.$store.getters["address/isLoading"];
+    },
+    provinces() {
+      return this.$store.getters["address/provinces"];
+    },
+    districts() {
+      return this.$store.getters["address/districtsByProvinceId"](
+        this.user.province_id
+      );
+    },
+    villages() {
+      return this.$store.getters["address/villagesByDistrictId"](
+        this.user.district_id
+      );
+    },
+  },
+  watch: {
+    // เมื่อ dialog เปิดขึ้นมา (ค่า value เปลี่ยนจาก false เป็น true) ให้โหลดข้อมูล
+    value(isOpen) {
+      if (isOpen) {
+        this.prepareForm();
+      }
     },
   },
   methods: {
-    // ปิด Dialog และล้างค่าฟอร์ม
-    closeDialog() {
-      this.dialog = false;
-      this.$nextTick(() => {
-        this.$refs.form.reset();
-        // ต้อง reset model โดยตรงด้วย
-        this.employee = {
-          firstName: "",
-          lastName: "",
-          position: null,
-        };
-      });
+    // Method ที่จะถูกเรียกเมื่อ dialog เปิด
+    prepareForm() {
+      this.resetForm();
+      this.$store.dispatch("roles/fetchAll");
+      this.$store.dispatch("address/fetchAddresses");
     },
+    // Method สำหรับปิด Dialog
+    closeDialog() {
+      this.dialog = false; // การเซ็ตค่านี้จะไป trigger 'set' ใน computed property
+    },
+    getInitialUserData() {
+      return {
+        firstName: "",
+        lastName: "",
+        gender_id: 1,
+        province_id: null,
+        district_id: null,
+        village_id: null,
+        position: null,
+        phone: "",
+        password: "",
+      };
+    },
+    resetForm() {
+      if (this.$refs.form) this.$refs.form.resetValidation();
+      this.user = this.getInitialUserData();
+      this.saveError = null;
+      this.$store.dispatch("authUser/resetAddUserStatus");
+    },
+    onProvinceChange() {
+      this.user.district_id = null;
+      this.user.village_id = null;
+    },
+    onDistrictChange() {
+      this.user.village_id = null;
+    },
+    // Method สำหรับบันทึกข้อมูล
+    async saveUser() {
+      this.saveError = null;
+      const isValid = await this.$refs.form.validate();
+      if (!isValid) return;
 
-    // บันทึกข้อมูลพนักงาน
-    saveEmployee() {
-      // เมื่อบันทึก `employee.position` จะเป็น id ของตำแหน่งที่เลือก
-      this.$emit("save", { ...this.employee });
-      this.closeDialog();
+      const result = await this.$store.dispatch("authUser/addUser", this.user);
+
+      if (result.success) {
+        this.closeDialog(); // ปิด Dialog
+        this.successMessage = result.message || "ເພີ່ມຜູ້ໃຊ້ສຳເລັດ";
+        this.showSuccessDialog = true;
+        this.$emit("user-saved"); // 3. ส่ง event 'user-saved' กลับไปหาแม่
+      } else {
+        this.saveError = result.message;
+      }
     },
   },
 };

@@ -1,10 +1,12 @@
-//<template>
+<template>
   <div>
+    <!-- The v-row and v-dialog structure is kept -->
     <v-row justify="center">
-      <v-dialog v-model="dialog" persistent max-width="600px">
+      <v-dialog v-model="dialog" persistent max-width="500px">
         <v-card>
+          <!-- 1. Title updated to match the image -->
           <v-card-title>
-            <span class="text-h5">ເພີ່ມຂໍ້ມູນຜູ້ໃຊ້</span>
+            <span class="text-h5">ເພີ່ມຜູ້ໃຊ້</span>
             <v-spacer></v-spacer>
             <v-btn icon @click="closeDialog" variant="text">
               <v-icon>mdi-close</v-icon>
@@ -16,91 +18,30 @@
               <v-alert v-if="saveError" type="error" dense text class="mb-4">
                 {{ saveError }}
               </v-alert>
-              
+
               <v-form ref="form" v-model="valid" lazy-validation>
                 <v-row>
+                  <!-- 2. Username field -->
                   <v-col cols="12">
+                    <label class="d-block mb-2">ຊື່ຜູ້ໃຊ້</label>
                     <v-text-field
-                      v-model="user.firstName"
-                      label="ຊື່"
+                      v-model="user.username"
+                      placeholder="ປ້ອນຊື່ຜູ້ໃຊ້"
                       :rules="[rules.required]"
                       density="compact"
                       variant="outlined"
                       hide-details="auto"
                     />
-                  </v-col>
-                  <v-col cols="12">
-                    <v-text-field
-                      v-model="user.lastName"
-                      label="ນາມສະກຸນ"
-                      :rules="[rules.required]"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                    />
-                  </v-col>
-                  <v-col cols="12" class="py-0">
-                     <v-label>ເພດ</v-label>
-                    <v-radio-group v-model="user.gender_id" inline hide-details="auto" row>
-                      <v-radio label="ຍິງ" :value="2"></v-radio>
-                      <v-radio label="ຊາຍ" :value="1"></v-radio>
-                    </v-radio-group>
                   </v-col>
 
-                  <!-- Address Dropdowns Start -->
-                  <v-col cols="4">
-                    <v-autocomplete
-                      v-model="user.province_id"
-                      :items="provinces"
-                      item-text="province_name"
-                      item-value="province_id"
-                      label="ແຂວງ"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                      :loading="addressLoading"
-                      @update:model-value="onProvinceChange"
-                      :rules="[rules.required]"
-                    />
-                  </v-col>
-                  <v-col cols="4">
-                    <v-autocomplete
-                      v-model="user.district_id"
-                      :items="districts"
-                      item-text="district_name"
-                      item-value="district_id"
-                      label="ເມືອງ"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                      :disabled="!user.province_id"
-                      @update:model-value="onDistrictChange"
-                      :rules="[rules.required]"
-                    />
-                  </v-col>
-                  <v-col cols="4">
-                     <v-autocomplete
-                      v-model="user.village_id"
-                      :items="villages"
-                      item-text="village_name"
-                      item-value="village_id"
-                      label="ບ້ານ"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                      :disabled="!user.district_id"
-                      :rules="[rules.required]"
-                    />
-                  </v-col>
-                   <!-- Address Dropdowns End -->
-
+                  <!-- 3. User Role/Permission field -->
                   <v-col cols="12">
+                     <label class="d-block mb-2">ສິດຜູ້ໃຊ້</label>
                     <v-select
-                      v-model="user.position"
+                      v-model="user.role_id"
                       :items="allRoles"
                       item-text="role_name"
                       item-value="role_id"
-                      label="ຕຳແໜ່ງ"
                       :rules="[rules.required]"
                       density="compact"
                       variant="outlined"
@@ -108,24 +49,18 @@
                       :loading="rolesStatus === 'loading'"
                       :disabled="rolesStatus === 'loading'"
                       :error-messages="rolesError"
+                      placeholder="ເລືອກສິດຜູ້ໃຊ້"
                     />
                   </v-col>
-                  <v-col cols="6">
-                    <v-text-field
-                      v-model="user.phone"
-                      label="ເບີໂທລະສັບ"
-                      :rules="[rules.required, rules.phone]"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                    />
-                  </v-col>
-                  <v-col cols="6">
+
+                  <!-- 4. Password field -->
+                  <v-col cols="12">
+                    <label class="d-block mb-2">ລະຫັດຜ່ານ</label>
                     <v-text-field
                       v-model="user.password"
-                      label="ລະຫັດຜ່ານ"
+                      placeholder="ປ້ອນລະຫັດຜ່ານ"
                       :rules="[rules.required, rules.minLength(6)]"
-                      :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                      :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
                       :type="showPassword ? 'text' : 'password'"
                       @click:append-inner="showPassword = !showPassword"
                       density="compact"
@@ -138,11 +73,19 @@
             </v-container>
           </v-card-text>
 
-          <v-card-actions>
+          <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
-            <v-btn color="grey darken-1" text @click="closeDialog">ຍົກເລີກ</v-btn>
+            <!-- 5. Buttons styled to match the image -->
             <v-btn
-              color="blue darken-1"
+              color="grey-lighten-2"
+              variant="flat"
+              @click="closeDialog"
+              class="mr-2"
+            >
+              ຍົກເລີກ
+            </v-btn>
+            <v-btn
+              color="blue-darken-2"
               variant="flat"
               :loading="addUserStatus === 'loading'"
               :disabled="!valid"
@@ -155,7 +98,7 @@
       </v-dialog>
     </v-row>
 
-    <!-- 2. Success Dialog -->
+    <!-- Success Dialog remains for good user experience -->
     <success-dialog
       v-model="showSuccessDialog"
       :message="successMessage"
@@ -177,21 +120,15 @@ export default {
       valid: true,
       showPassword: false,
       saveError: null,
+      // 6. User data model simplified to match the new form
       user: {
-        firstName: '',
-        lastName: '',
-        gender_id: 1,
-        province_id: null,
-        district_id: null,
-        village_id: null,
-        position: null,
-        phone: '',
+        username: '',
+        role_id: null,
         password: '',
       },
       rules: {
-        required: (value) => !!value || 'ຈໍາເປັນຕ້ອງປ້ອນ',
-        phone: (value) => /^[0-9\s+]+$/.test(value) || 'ເບີໂທບໍ່ຖືກຕ້ອງ',
-        minLength: (len) => (v) => (v || '').length >= len || `ຢ່າງນ້ອຍ ${len} ໂຕອັກສອນ`,
+        required: (value) => !!value || 'Required.',
+        minLength: (len) => (v) => (v || '').length >= len || `At least ${len} characters`,
       },
       showSuccessDialog: false,
       successMessage: '',
@@ -199,8 +136,9 @@ export default {
   },
 
   computed: {
-    // Roles
+    // Roles computed properties are kept
     allRoles() {
+      // For Vuetify 3, use item-title and item-value props
       return this.$store.getters['roles/all']
     },
     rolesStatus() {
@@ -210,29 +148,17 @@ export default {
       return this.$store.getters['roles/error']
     },
     addUserStatus() {
-      return this.$store.getters['authUser/addUserStatus']
+      return this.$store.getters['user/addUserStatus']
     },
-    // Address Getters
-    addressLoading() {
-      return this.$store.getters['address/isLoading'];
-    },
-    provinces() {
-      return this.$store.getters['address/provinces'];
-    },
-    districts() {
-      return this.$store.getters['address/districtsByProvinceId'](this.user.province_id);
-    },
-    villages() {
-      return this.$store.getters['address/villagesByDistrictId'](this.user.district_id);
-    }
+    // Unused address computed properties are removed
   },
 
   methods: {
     openDialog() {
       this.resetForm()
       this.dialog = true
+      // Fetch roles when the dialog opens
       this.$store.dispatch('roles/fetchAll')
-      this.$store.dispatch('address/fetchAddresses')
     },
     closeDialog() {
       this.dialog = false
@@ -242,38 +168,28 @@ export default {
       if (this.$refs.form) {
         this.$refs.form.resetValidation()
       }
+      // 7. Reset logic updated for the new user model
       this.user = {
-        firstName: '',
-        lastName: '',
-        gender_id: 1, // ค่าเริ่มต้นถูกต้อง
-        province_id: null,
-        district_id: null,
-        village_id: null,
-        position: null,
-        phone: '',
+        username: '',
+        role_id: null,
         password: '',
       }
       this.saveError = null
-      this.$store.dispatch('authUser/resetAddUserStatus')
+      this.$store.dispatch('user/resetAddUserStatus')
     },
-    onProvinceChange() {
-      this.user.district_id = null;
-      this.user.village_id = null;
-    },
-    onDistrictChange() {
-      this.user.village_id = null;
-    },
+    // Unused address methods are removed
     async saveUser() {
       this.saveError = null
-      await this.$refs.form.validate()
-      if (!this.valid) {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) {
         return
       }
+      // The dispatch action will now send the new, simpler user object
       const result = await this.$store.dispatch('authUser/addUser', this.user)
 
       if (result.success) {
         this.closeDialog()
-        this.successMessage = result.message || 'ເພີ່ມຜູ້ໃຊ້ສຳເລັດ'
+        this.successMessage = result.message || 'User added successfully'
         this.showSuccessDialog = true
         this.$emit('user-saved')
       } else {
@@ -285,6 +201,7 @@ export default {
 </script>
 
 <style scoped>
+/* Scoped styles can be kept for button text transform if needed */
 .v-btn {
   text-transform: none;
   letter-spacing: normal;
