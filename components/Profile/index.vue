@@ -92,6 +92,9 @@ export default {
     AddressEditDialog,
     SuccessDialog,
   },
+  props: {
+    editedUser: { type: Object, default: () => ({}) },
+  },
   data() {
     return {
       preview: null, // ສຳລັບສະແດງຮູບທີ່ເລືອກທັນທີ
@@ -131,27 +134,70 @@ export default {
       return this.preview || (this.user && this.user.profile_image_url) || null;
     }
   },
+  watch: {
+    // Watch for changes in user data from store (e.g., from EditUserForm)
+    user: {
+      handler(newUser) {
+        if (newUser) {
+          this.updateFormFromUser(newUser);
+        }
+      },
+      deep: true,
+      immediate: false
+    },
+    // Watch for changes in editedUser prop (if used from parent)
+    editedUser: {
+      handler(newUser) {
+        if (newUser && newUser.employee_id) {
+          this.updateFormFromUser(newUser);
+        }
+      },
+      deep: true,
+      immediate: false
+    }
+  },
   mounted() {
+    if (process.client) {
+      try {
+        const lsUserRaw = localStorage.getItem('user')
+        if (lsUserRaw) {
+          const lsUser = JSON.parse(lsUserRaw)
+          // Sync Vuex store to the latest localStorage user (source of truth)
+          if (lsUser && typeof lsUser === 'object') {
+            this.$store.commit('authUser/setUser', lsUser)
+            this.updateFormFromUser(lsUser)
+            return
+          }
+        }
+      } catch (e) {
+        // ignore parse errors and fallback to store
+      }
+    }
     if (this.user) {
-      this.form.employee_id = this.user.employee_id || null;
-      this.form.firstName = this.user.first_name || '';
-      this.form.lastName = this.user.last_name || '';
-      this.form.position = this.user.role_name || '';
-      this.form.phone = this.user.phone || '2012345678';
-      this.form.gender = this.user.gender || 'ຊາຍ';
-
-      this.form.address = {
-        village: this.user.village_name || '',
-        district: this.user.district_name || '',
-        province: this.user.province_name || '',
-        village_id: this.user.village_id || null,
-      };
+      this.updateFormFromUser(this.user)
     }
   },
   methods: {
     ...mapMutations('authUser', ['UPDATE_USER_PROFILE', 'UPDATE_USER_ADDRESS']),
     ...mapActions('employees', ['updateAddress']),
     ...mapActions('authUser', ['uploadProfileImage']), // ✅ Map action ໃໝ່ເຂົ້າມາ
+
+    // Helper method to update form data from user store
+    updateFormFromUser(user) {
+      this.form.employee_id = user.employee_id || null;
+      this.form.firstName = user.first_name || '';
+      this.form.lastName = user.last_name || '';
+      this.form.position = user.role_name || '';
+      this.form.phone = user.phone || '2012345678';
+      this.form.gender = user.gender || 'ຊາຍ';
+
+      this.form.address = {
+        village: user.village_name || '',
+        district: user.district_name || '',
+        province: user.province_name || '',
+        village_id: user.village_id || null,
+      };
+    },
 
     // ✅ ອັບເດດ method onFileChange ໃຫ້ເຮັດວຽກກັບ API
     async onFileChange(event) {

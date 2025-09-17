@@ -1,7 +1,7 @@
 // middleware/auth.js
 export default function ({ route, redirect }) {
   // ตรวจสอบว่ามี token เก็บอยู่หรือไม่ (ในตัวอย่างนี้คือ localStorage)
-  const isAuthenticated = !!localStorage.getItem('auth_token')
+  const isAuthenticated = !!localStorage.getItem('token')
 
   // ถ้าผู้ใช้ยังไม่ล็อกอิน และกำลังพยายามเข้าหน้าที่ไม่ใช่หน้า login
   if (!isAuthenticated && route.path !== '/login') {

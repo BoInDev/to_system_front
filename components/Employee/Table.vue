@@ -74,8 +74,32 @@
     <EditUserForm v-model="editDialog" :edited-user="selectedUser" @user-updated="onUserUpdated" />
     <RefreshPasswordForm v-model="refreshDialog" :user="userToRefresh" />
     <SuccessDialog v-model="successDialogVisible" :message="successMessage" />
-    <v-dialog v-model="dialogDelete" max-width="478px" persistent>
-      <!-- Dialog content remains the same -->
+    <v-dialog v-model="dialogDelete" max-width="460px" persistent>
+      <v-card class="text-center pa-5">
+        <v-icon size="48" color="#F89923">mdi-alert-circle-outline</v-icon>
+        <v-card-title class="text-h6 font-weight-bold justify-center">
+          ທ່ານຕ້ອງການລຶບແທ້ບໍ?
+        </v-card-title>
+        <v-card-text>
+          <p>ໃສ່ລະຫັດຜ່ານ Super Admin ເພື່ອຢືນຢັນ</p>
+          <v-text-field
+            v-model="superAdminPassword"
+            label="ລະຫັດຜ່ານ"
+            :type="showPassword ? 'text' : 'password'"
+            :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+            outlined dense
+            @click:append="showPassword = !showPassword"
+            @keydown.enter="deleteItemConfirm"
+          />
+          <p v-if="deleteError" class="red--text text-caption mt-1">{{ deleteError }}</p>
+        </v-card-text>
+        <v-card-actions class="justify-center">
+          <v-btn text @click="closeDeleteDialog" :disabled="isDeleting">ຍົກເລີກ</v-btn>
+          <v-btn color="primary" @click="deleteItemConfirm" :loading="isDeleting" :disabled="isDeleting">
+            ຢືນຢັນ
+          </v-btn>
+        </v-card-actions>
+      </v-card>
     </v-dialog>
   </div>
 </template>
@@ -142,26 +166,105 @@ export default {
 
     // 6. เมื่อลบสำเร็จ ให้ emit event บอก parent ให้โหลดข้อมูลใหม่
     async deleteItemConfirm() {
-      if (!this.superAdminPassword.trim()) { this.deleteError = 'ກະລຸນາໃສ່ລະຫັດຜ່ານ.'; return }
-      this.deleteError = null
-      const result = await this.deleteUser({ employee_id: this.itemToDelete.employee_id, employee_password: this.superAdminPassword })
-      if (result.success) {
-        this.closeDeleteDialog();
-        this.$emit('refresh-data'); // บอกให้ parent โหลดข้อมูลใหม่
-        this.successMessage = 'ລຶບສຳເລັດ';
-        this.successDialogVisible = true
+      if (!this.superAdminPassword.trim()) {
+        this.deleteError = 'ກະລຸນາໃສ່ລະຫັດຜ່ານ.'
+        return
       }
-      else this.deleteError = result.message
+      this.deleteError = null
+      const result = await this.deleteUser({
+        employee_id: this.itemToDelete.employee_id,
+        employee_password: this.superAdminPassword
+      })
+      if (result.success) {
+        this.closeDeleteDialog()
+        // 4. เมื่อลบข้อมูลสำเร็จ ให้ส่ง Event 'refresh-data' บอก Parent
+        this.$emit('refresh-data')
+        this.successMessage = 'ລຶບສຳເລັດ.'
+        this.successDialogVisible = true
+      } else {
+        this.deleteError = result.message
+      }
     },
-    openRefreshDialog(item) { this.userToRefresh = { ...item }; this.refreshDialog = true }
+    openRefreshDialog(item) {
+      this.userToRefresh = { ...item }
+      this.refreshDialog = true
+    }
   }
 }
 </script>
 
 <style scoped>
-/* Styles remain unchanged */
-.table-container { position: relative; border: 1px solid #EAEAEA; border-radius: 8px; background:#fff; width:100%; box-shadow:0 4px 8px rgba(0,0,0,0.05); display:flex; flex-direction:column; overflow-y:auto; max-height:75vh; }
-.status-overlay { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:400px; width:100%; }
-.odd-row { background:#fff; } .even-row { background:#F5FAFE; }
-.v-simple-table tbody tr:hover { background:#E1F0FD !important; }
+.table-container {
+  position: relative;
+  border: 1px solid #EAEAEA;
+  border-radius: 8px;
+  background: #fff;
+  width: 100%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto; /* ✅ ให้ scroll ซ้าย-ขวาได้ */
+  overflow-y: auto;
+  max-height: 75vh;
+}
+
+/* ✅ Table responsive */
+.table-responsive {
+  min-width: 900px; /* ป้องกัน column บีบจนอ่านไม่ออก */
+}
+
+.status-overlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  width: 100%;
+}
+
+.odd-row {
+  background: #fff;
+}
+.even-row {
+  background: #F5FAFE;
+}
+
+.v-simple-table tbody tr:hover {
+  background: #E1F0FD !important;
+}
+
+/* ✅ ปรับ responsive ตามขนาดจอ */
+@media (max-width: 1024px) {
+  .table-container {
+    max-height: 70vh;
+  }
+  th, td {
+    font-size: 14px !important;
+    padding: 6px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    max-height: 65vh;
+  }
+  th, td {
+    font-size: 13px !important;
+    padding: 5px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .table-container {
+    max-height: none;
+  }
+  .table-responsive {
+    min-width: 700px;
+  }
+  th, td {
+    font-size: 12px !important;
+    padding: 4px !important;
+  }
+}
 </style>
+

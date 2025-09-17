@@ -4,12 +4,8 @@
     <v-dialog v-model="dialog" persistent max-width="460px">
       <v-card class="rounded-xl">
         <!-- Header -->
-        <v-card-title
-          class="d-flex justify-space-between align-center pt-2 px-4"
-        >
-          <span class="text-subtitle-1 font-weight-bold"
-            >ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້</span
-          >
+        <v-card-title class="d-flex justify-space-between align-center pt-2 px-4">
+          <span class="text-subtitle-1 font-weight-bold">ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້</span>
           <v-btn icon variant="text" @click="closeDialog">
             <v-icon>mdi-close</v-icon>
           </v-btn>
@@ -25,39 +21,21 @@
               <!-- First Name -->
               <v-col cols="6">
                 <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ຊື່ຜູ້ໃຊ້</label>
-                <v-text-field
-                  v-model="user.firstName"
-                  placeholder="ປ້ອນຊື່"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                />
+                <v-text-field v-model="user.firstName" placeholder="ປ້ອນຊື່" density="compact" variant="outlined"
+                  hide-details="auto" />
               </v-col>
               <!-- Last Name -->
               <v-col cols="6">
                 <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ນາມສະກຸນ</label>
-                <v-text-field
-                  v-model="user.lastName"
-                  placeholder="ປ້ອນນາມສະກຸນ"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                />
+                <v-text-field v-model="user.lastName" placeholder="ປ້ອນນາມສະກຸນ" density="compact" variant="outlined"
+                  hide-details="auto" />
               </v-col>
 
               <!-- Role -->
               <v-col cols="12">
-                 <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ສິດຜູ້ໃຊ້</label>
-                <v-select
-                  v-model="user.roleId"
-                  :items="allRoles"
-                  item-text="role_name"
-                  item-value="role_id"
-                  placeholder="ເລືອກສິດຜູ້ໃຊ້"
-                  density="compact"
-                  variant="outlined"
-                  hide-details="auto"
-                />
+                <label class="d-block mb-1 text-grey-darken-1 font-weight-regular text-subtitle-2">ສິດຜູ້ໃຊ້</label>
+                <v-select v-model="user.roleId" :items="allRoles" item-text="role_name" item-value="role_id"
+                  placeholder="ເລືອກສິດຜູ້ໃຊ້" density="compact" variant="outlined" hide-details="auto" />
               </v-col>
 
             </v-row>
@@ -66,38 +44,22 @@
 
         <!-- Buttons -->
         <v-card-actions class="justify-end pa-4">
-          <v-btn
-            @click="closeDialog"
-            variant="flat"
-            color="grey-lighten-2"
-            class="px-6 rounded-lg"
-            height="40px"
-          >
+          <v-btn @click="closeDialog" variant="flat" color="grey-lighten-2" class="px-6 rounded-lg" height="40px">
             ຍົກເລີກ
           </v-btn>
-          <v-btn
-            :loading="updateUserStatus === 'loading'"
-            @click="saveUser"
-            color="#0A5182"
-            variant="flat"
-            class="px-6 ml-2 rounded-lg text-white"
-            height="40px"
-          >
+          <v-btn :loading="updateUserStatus === 'loading'" @click="saveUser" color="#0A5182" variant="flat"
+            class="px-6 ml-2 rounded-lg text-white" height="40px">
             ບັນທຶກ
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <success-dialog v-model="showSuccessDialog" :message="successMessage" />
   </div>
 </template>
 
 <script>
-import SuccessDialog from "~/components/Shared/SuccessDialog.vue";
-
 export default {
   name: "EditUserForm",
-  components: { SuccessDialog },
   props: {
     value: { type: Boolean, required: true },
     editedUser: { type: Object, default: () => ({}) },
@@ -107,8 +69,7 @@ export default {
       dialog: this.value,
       user: this.getEmptyUser(),
       saveError: null,
-      showSuccessDialog: false,
-      successMessage: "",
+      _isOpening: false,
     };
   },
   created() {
@@ -117,8 +78,8 @@ export default {
   computed: {
     allRoles() {
       return (this.$store.getters["roles/all"] || []).map(role => ({
-          role_id: role.role_id,
-          role_name: role.role_name
+        role_id: role.role_id,
+        role_name: role.role_name
       }));
     },
     updateUserStatus() {
@@ -132,8 +93,12 @@ export default {
     },
     dialog(val) {
       if (val) {
+        if (this._isOpening) return;
+        this._isOpening = true;
         this.$nextTick(() => {
           this.populateForm();
+          // release guard on next macrotask
+          setTimeout(() => { this._isOpening = false; }, 0);
         });
       } else {
         this.resetForm();
@@ -169,8 +134,6 @@ export default {
 
       if (result.success) {
         this.closeDialog();
-        this.successMessage = result.message || "ບັນທຶກສຳເລັດ";
-        this.showSuccessDialog = true;
         this.$emit("user-updated");
       } else {
         this.saveError = result.message;
@@ -202,6 +165,7 @@ export default {
   text-transform: none;
   letter-spacing: normal;
 }
+
 .text-white {
   color: white !important;
 }

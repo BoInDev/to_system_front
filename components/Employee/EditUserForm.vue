@@ -144,16 +144,12 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <success-dialog v-model="showSuccessDialog" :message="successMessage" />
   </div>
 </template>
 
 <script>
-import SuccessDialog from "~/components/Shared/SuccessDialog.vue";
-
 export default {
   name: "EditUserForm",
-  components: { SuccessDialog },
   props: {
     value: { type: Boolean, required: true },
     editedUser: { type: Object, default: () => ({}) },
@@ -163,8 +159,7 @@ export default {
       dialog: this.value,
       user: this.getEmptyUser(), // เริ่มต้นด้วย user ที่ว่างเปล่า
       saveError: null,
-      showSuccessDialog: false,
-      successMessage: "",
+      _isOpening: false,
     };
   },
   created() {
@@ -202,10 +197,13 @@ export default {
     },
     dialog(val) {
       if (val) {
+        if (this._isOpening) return;
+        this._isOpening = true;
         // เมื่อ dialog เปิด (val === true)
         // ใช้ $nextTick เพื่อรอให้ DOM และข้อมูล computed พร้อม
         this.$nextTick(() => {
           this.populateForm();
+          setTimeout(() => { this._isOpening = false; }, 0);
         });
       } else {
         // เมื่อ dialog ปิด (val === false)
@@ -251,9 +249,20 @@ export default {
         this.user
       );
       if (result.success) {
+        // Check if the updated user is the current logged-in user
+        const currentUser = this.$store.state.authUser.user;
+        if (currentUser && currentUser.employee_id === this.user.employee_id) {
+          // Update the current user's data in localStorage and store
+          this.$store.commit('authUser/UPDATE_USER_PROFILE', {
+            first_name: this.user.firstName,
+            last_name: this.user.lastName,
+            role_id: this.user.roleId,
+            phone_number: this.user.phone,
+            gender_id: this.user.gender_id,
+          });
+        }
+        
         this.closeDialog();
-        this.successMessage = result.message || "ບັນທຶກສຳເລັດ";
-        this.showSuccessDialog = true;
         this.$emit("user-updated");
       } else {
         this.saveError = result.message;

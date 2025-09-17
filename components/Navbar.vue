@@ -1,10 +1,7 @@
 <!-- components/Navbar.vue -->
 <template>
   <v-app-bar app color="#FCFCFC" dense class="app-bar-style">
-    <v-app-bar-nav-icon
-      v-if="$vuetify.breakpoint.smAndDown"
-      @click.stop="$emit('toggle-drawer')"
-    ></v-app-bar-nav-icon>
+    <v-app-bar-nav-icon v-if="$vuetify.breakpoint.smAndDown" @click.stop="$emit('toggle-drawer')"></v-app-bar-nav-icon>
 
     <!-- ສະແດງ pageTitle ທີ່ດຶງມາຈາກ Vuex store -->
     <v-toolbar-title class="toolbar-title-style mt-3">
@@ -48,9 +45,7 @@
             <v-icon color="error">mdi-logout</v-icon>
           </v-list-item-icon>
           <v-list-item-content>
-            <v-list-item-title class="error--text"
-              >ອອກຈາກລະບົບ</v-list-item-title
-            >
+            <v-list-item-title class="error--text">ອອກຈາກລະບົບ</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -71,8 +66,13 @@ export default {
   methods: {
     handleLogout() {
       try {
-        localStorage.removeItem("auth_token");
-        this.$router.push("/login");
+        this.$store.commit('authUser/clearAuth');
+        if (process.client) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          localStorage.removeItem('auth_token');
+        }
+        this.$router.replace("/login");
       } catch (error) {
         console.error("ມີຂໍ້ຜິດພາດໃນຂະນະອອກຈາກລະບົບ:", error);
       }
@@ -94,6 +94,7 @@ export default {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
 }
+
 .toolbar-title-style {
   font-size: 20px !important;
   font-weight: bold !important;

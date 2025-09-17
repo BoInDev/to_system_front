@@ -66,7 +66,7 @@
     </div>
 
     <!-- Dialogs ต่างๆ (โค้ดส่วนนี้ทำงานภายใน component เหมือนเดิม) -->
-    <EditUserForm v-model="editDialog" :edited-user="selectedUser" @user-updated="onUserUpdated" />
+    <EditUserForm v-model="editDialog" :edited-user="selectedUser" @user-updated="onUserUpdated" @input="onEditDialogInput" />
     <RefreshPasswordForm v-model="refreshDialog" :user="userToRefresh"/>
     <SuccessDialog v-model="successDialogVisible" :message="successMessage"/>
     <v-dialog v-model="dialogDelete" max-width="460px" persistent>
@@ -162,7 +162,11 @@ export default {
     ...mapActions('authUser', ['deleteUser', 'resetDeleteUserStatus']),
     openEditDialog(item) {
       this.selectedUser = { ...item }
-      this.editDialog = true
+      if (!this.editDialog) this.editDialog = true
+    },
+    onEditDialogInput(val) {
+      // keep single source of truth, avoid re-opening on close
+      this.editDialog = !!val
     },
     // 3. เมื่อมีการอัปเดตข้อมูลสำเร็จ ให้ส่ง Event 'refresh-data' บอก Parent
     onUserUpdated() {

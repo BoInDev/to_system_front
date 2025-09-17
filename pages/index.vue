@@ -8,12 +8,7 @@
       </v-col>
       <v-spacer></v-spacer>
       <v-col cols="auto">
-        <v-btn
-          color="#0A5182"
-          @click="dialogAdd = true"
-          large
-          class="rounded-lg"
-        >
+        <v-btn color="#0A5182" @click="dialogAdd = true" large class="rounded-lg">
           <v-icon color="#FFFFFF" left>mdi-account-multiple-plus-outline</v-icon>
           <span class="white--text">ເພີ່ມພະນັກງານ</span>
         </v-btn>
@@ -21,19 +16,12 @@
     </v-row>
 
     <!-- Dialog สำหรับเพิ่มพนักงาน -->
-    <AddUserForm
-      v-model="dialogAdd"
-      @save="handleSaveEmployee"
-    />
+    <AddUserForm v-model="dialogAdd" @save="handleSaveEmployee" />
 
     <!-- การ์ดที่ครอบตาราง -->
     <v-card class="mt-8">
       <!-- Table Component: ส่ง props และรับ event กลับ -->
-      <Table
-        :items="tableItems"
-        :loading="isLoading"
-        @refresh-data="fetchAllEmployees"
-      />
+      <Table :items="tableItems" :loading="isLoading" @refresh-data="fetchAllEmployees" />
     </v-card>
   </div>
 </template>
@@ -98,7 +86,7 @@ export default {
           const response = await this.$axios.$post('/api/search/employee', {
             params: { keyword: query }
           })
-           this.tableItems = response?.success && Array.isArray(response.message)
+          this.tableItems = response?.success && Array.isArray(response.message)
             ? response.message.map((user, index) => ({ ...user, id: `${user.employee_id}-${index}` }))
             : []
         } catch (error) {
@@ -113,52 +101,11 @@ export default {
     /**
      * เมื่อบันทึกพนักงานใหม่สำเร็จ จะถูกเรียกจาก AddUserForm
      */
-handleSearch(query) {
-      clearTimeout(this.debounceTimer)
-      this.debounceTimer = setTimeout(async () => {
-        if (!query || query.trim() === '') {
-          this.fetchAllEmployees()
-          return
-        }
-
-        this.isLoading = true
-        try {
-          // 1. สร้าง object ที่จะส่งไปใน body
-          const searchData = {
-            search_box: query
-          };
-
-          // 2. เปลี่ยนจาก $get เป็น $post และส่ง searchData เป็น argument ที่สอง
-          const response = await this.$axios.$post('/api/search/employee', searchData);
-
-          // 3. จัดการ response ที่ได้กลับมา
-          //    (ตรวจสอบโครงสร้าง response จาก API ของคุณอีกครั้ง)
-          //    สมมติว่าข้อมูลพนักงานอยู่ใน response โดยตรง
-          if (Array.isArray(response)) {
-             this.tableItems = response.map((user, index) => ({
-               ...user,
-               // สร้าง full_name และ role_name ถ้าไม่มีใน response
-               full_name: `${user.first_name || ''} ${user.last_name || ''}`.trim(),
-               role_name: user.role_name || 'N/A',
-               id: `${user.employee_id || index}-${index}`
-             }));
-          } else if (response?.success && Array.isArray(response.message)) {
-            // กรณีที่ API ห่อข้อมูลมาใน object { success: true, message: [...] }
-             this.tableItems = response.message.map((user, index) => ({
-               ...user,
-               id: `${user.employee_id || index}-${index}`
-             }));
-          } else {
-            this.tableItems = [];
-          }
-
-        } catch (error) {
-          console.error("Error searching employees:", error);
-          this.tableItems = []; // เคลียร์ข้อมูลหากเกิดข้อผิดพลาด
-        } finally {
-          this.isLoading = false;
-        }
-      }, 500); // 500ms delay
+    handleSaveEmployee(newEmployee) {
+      // ตัวอย่าง: ปิด dialog และรีเฟรชข้อมูล
+      this.dialogAdd = false;
+      this.fetchAllEmployees();
+      // คุณสามารถเพิ่ม logic เพิ่มเติมได้ที่นี่ เช่น แสดง snackbar
     },
 
   }

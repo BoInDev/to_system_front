@@ -1,10 +1,5 @@
 <template>
-  <v-dialog
-    v-model="model"
-    max-width="400px"
-    persistent
-    transition="dialog-bottom-transition"
-  >
+  <v-dialog v-model="model" max-width="400px" persistent transition="dialog-bottom-transition">
     <v-card class="rounded-lg elevation-12 text-center py-8 px-6">
       <v-icon size="72" color="success" class="mb-4">
         mdi-check-circle-outline

@@ -18,7 +18,7 @@ export const mutations = {
 };
 
 export const actions = {
-  async updateUser({ commit }, userData) {
+  async updateUser({ commit, rootState }, userData) {
     commit('SET_UPDATE_STATUS', 'loading');
     commit('SET_UPDATE_ERROR', null);
 
@@ -31,6 +31,25 @@ export const actions = {
       };
 
       const response = await this.$axios.put('/api/masterdata/update/employee', payload);
+
+      // Check if the updated user is the current logged-in user
+      const currentUser = rootState.authUser.user;
+      if (currentUser && currentUser.employee_id === userData.employee_id) {
+        // Update the current user's data in localStorage and store
+        const updatedUser = {
+          ...currentUser,
+          first_name: userData.firstName,
+          last_name: userData.lastName,
+          role_id: userData.roleId,
+        };
+        
+        // Update authUser store
+        commit('authUser/UPDATE_USER_PROFILE', {
+          first_name: userData.firstName,
+          last_name: userData.lastName,
+          role_id: userData.roleId,
+        }, { root: true });
+      }
 
       commit('SET_UPDATE_STATUS', 'success');
       return {

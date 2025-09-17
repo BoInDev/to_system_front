@@ -21,59 +21,31 @@
                 <v-row>
                   <v-col cols="12" sm="6">
                     <label class="d-block mb-2">ຊື່ຜູ້ໃຊ້</label>
-                    <v-text-field
-                      v-model="user.first_name"
-                      placeholder="ປ້ອນຊື່"
-                      :rules="[rules.required]"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                    />
+                    <v-text-field v-model="user.first_name" placeholder="ປ້ອນຊື່" :rules="[rules.required]"
+                      density="compact" variant="outlined" hide-details="auto" />
                   </v-col>
 
                   <v-col cols="12" sm="6">
                     <label class="d-block mb-2">ນາມສະກຸນ</label>
-                    <v-text-field
-                      v-model="user.last_name"
-                      placeholder="ປ້ອນນາມສະກຸນ"
-                      :rules="[rules.required]"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                    />
+                    <v-text-field v-model="user.last_name" placeholder="ປ້ອນນາມສະກຸນ" :rules="[rules.required]"
+                      density="compact" variant="outlined" hide-details="auto" />
                   </v-col>
 
                   <v-col cols="12">
                     <label class="d-block mb-2">ສິດຜູ້ໃຊ້</label>
-                    <v-select
-                      v-model="user.role_id"
-                      :items="allRoles"
-                      item-text="role_name"
-                      item-value="role_id"
-                      :rules="[rules.required]"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                      :loading="rolesStatus === 'loading'"
-                      :disabled="rolesStatus === 'loading'"
-                      :error-messages="rolesError"
-                      placeholder="ເລືອກສິດຜູ້ໃຊ້"
-                    />
+                    <v-select v-model="user.role_id" :items="allRoles" item-text="role_name" item-value="role_id"
+                      :rules="[rules.required]" density="compact" variant="outlined" hide-details="auto"
+                      :loading="rolesStatus === 'loading'" :disabled="rolesStatus === 'loading'"
+                      :error-messages="rolesError" placeholder="ເລືອກສິດຜູ້ໃຊ້" />
                   </v-col>
 
                   <v-col cols="12">
                     <label class="d-block mb-2">ລະຫັດຜ່ານ</label>
-                    <v-text-field
-                      v-model="user.employee_password"
-                      placeholder="ປ້ອນລະຫັດຜ່ານ"
+                    <v-text-field v-model="user.employee_password" placeholder="ປ້ອນລະຫັດຜ່ານ"
                       :rules="[rules.required, rules.minLength(6)]"
                       :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
-                      :type="showPassword ? 'text' : 'password'"
-                      @click:append-inner="showPassword = !showPassword"
-                      density="compact"
-                      variant="outlined"
-                      hide-details="auto"
-                    />
+                      :type="showPassword ? 'text' : 'password'" @click:append-inner="showPassword = !showPassword"
+                      density="compact" variant="outlined" hide-details="auto" />
                   </v-col>
                 </v-row>
               </v-form>
@@ -85,12 +57,7 @@
             <v-btn color="grey-lighten-2" variant="flat" @click="closeDialog" class="mr-2">
               ຍົກເລີກ
             </v-btn>
-            <v-btn
-              color="blue-darken-2"
-              variant="flat"
-              :loading="registerStatus === 'loading'"
-              @click="saveUser"
-            >
+            <v-btn color="blue-darken-2" variant="flat" :loading="registerStatus === 'loading'" @click="saveUser">
               ບັນທຶກ
             </v-btn>
           </v-card-actions>
@@ -107,9 +74,15 @@ import SuccessDialog from '~/components/Shared/SuccessDialog.vue'
 
 export default {
   components: { SuccessDialog },
+  props: {
+    value: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
-      dialog: false,
+      dialog: this.value,
       valid: true,
       showPassword: false,
       saveError: null,
@@ -128,7 +101,19 @@ export default {
       successMessage: '',
     }
   },
-
+  watch: {
+    value(val) {
+      this.dialog = val
+      if (val) this.$store.dispatch('roles/fetchAll')
+    },
+    dialog(val) {
+      this.$emit('input', val)
+      if (!val) this.resetForm()
+    }
+  },
+  created() {
+    this.dialog = this.value
+  },
   computed: {
     allRoles() {
       return this.$store.getters['roles/all']
